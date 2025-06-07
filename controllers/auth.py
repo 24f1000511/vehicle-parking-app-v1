@@ -1,0 +1,42 @@
+from flask import Blueprint, render_template, request, redirect, session
+from models.models import db, User
+
+auth_bp = Blueprint('auth', __name__)
+
+@auth_bp.route('/register', methods=['GET', 'POST'])
+def register():
+    error = None
+    if request.method == 'POST':
+        uname = request.form['username'].strip()
+        pword = request.form['password']
+        if User.query.filter_by(username=uname).first():
+            error = "User already exists. Please login."
+            return redirect('/login')
+        else:
+            new_user = User(username=uname, password=pword)
+            db.session.add(new_user)
+            db.session.commit()
+            return redirect('/login')
+    return render_template('register.html', error=error)
+
+
+@auth_bp.route('/login', methods=['GET', 'POST'])
+def login():
+    error = None
+    if request.method == 'POST':
+        uname = request.form['username'].strip()
+        pword = request.form['password']
+        user = User.query.filter_by(username=uname, password=pword).first()
+        if user:
+            session['user_id'] = user.id
+            session['username'] = user.username
+            return redirect('/user/dashboard')
+        else:
+            error = "Invalid credentials."
+    return render_template('login.html', error=error)
+
+
+@auth_bp.route('/logout')
+def logout():
+    session.clear()
+    return redirect('/login')
