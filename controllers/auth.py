@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, session
-from models.models import db, User
+from models.user import db, User
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -9,11 +9,14 @@ def register():
     if request.method == 'POST':
         uname = request.form['username'].strip()
         pword = request.form['password']
+        fname = request.form['name'].strip()
+        if uname.lower() == 'admin':
+            error = "Cannot register as admin."
+            return render_template('register.html', error=error)
         if User.query.filter_by(username=uname).first():
-            error = "User already exists. Please login."
-            return redirect('/login')
+            error = "User already exists."
         else:
-            new_user = User(username=uname, password=pword)
+            new_user = User(username=uname, password=pword, name=fname, role='user')
             db.session.add(new_user)
             db.session.commit()
             return redirect('/login')
@@ -30,9 +33,13 @@ def login():
         if user:
             session['user_id'] = user.id
             session['username'] = user.username
-            return redirect('/user/dashboard')
+            session['role'] = user.role
+            if user.role == 'admin':
+                return redirect('/admin_dashboard')
+            else:
+                return redirect('/user_dashboard')
         else:
-            error = "Invalid credentials."
+            error = "Invalid username or password."
     return render_template('login.html', error=error)
 
 

@@ -10,7 +10,6 @@
             margin: 0;
             padding: 0;
         }
-
         .container {
             width: 100%;
             max-width: 400px;
@@ -20,17 +19,14 @@
             border-radius: 6px;
             box-shadow: 0 0 10px rgba(0,0,0,0.1);
         }
-
         h2 {
             text-align: center;
             margin-bottom: 20px;
         }
-
         label {
             display: block;
             margin-top: 10px;
         }
-
         input[type="text"],
         input[type="password"] {
             width: 100%;
@@ -39,7 +35,6 @@
             border: 1px solid #ccc;
             border-radius: 4px;
         }
-
         button {
             width: 100%;
             margin-top: 20px;
@@ -51,16 +46,13 @@
             font-size: 16px;
             cursor: pointer;
         }
-
         button:hover {
             background-color: #218838;
         }
-
         .link {
             text-align: center;
             margin-top: 15px;
         }
-
         .alert {
             margin-top: 15px;
             padding: 10px;
@@ -74,6 +66,9 @@
     <div class="container">
         <h2>Sign up</h2>
         <form method="POST" action="/register">
+            <label for="fullname">Full Name</label>
+            <input type="text" name="name" id="fullname" required>
+
             <label for="new_user">Username</label>
             <input type="text" name="username" id="new_user" required>
 
