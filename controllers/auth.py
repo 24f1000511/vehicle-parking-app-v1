@@ -1,9 +1,9 @@
 from flask import Blueprint, render_template, request, redirect, session
 from models.User import db, User
 
-auth_bp = Blueprint('auth', __name__)
+auth_frame = Blueprint('auth', __name__)
 
-@auth_bp.route('/register', methods=['GET', 'POST'])
+@auth_frame.route('/register', methods=['GET', 'POST'])
 def register():
     error = None
     if request.method == 'POST':
@@ -23,7 +23,7 @@ def register():
     return render_template('register.html', error=error)
 
 
-@auth_bp.route('/login', methods=['GET', 'POST'])
+@auth_frame.route('/login', methods=['GET', 'POST'])
 def login():
     error = None
     if request.method == 'POST':
@@ -35,7 +35,7 @@ def login():
             session['username'] = user.username
             session['role'] = user.role
             if user.role == 'admin':
-                return redirect('/admin_dashboard')
+                return redirect('/admin') 
             else:
                 return redirect('/user_dashboard')
         else:
@@ -43,7 +43,7 @@ def login():
     return render_template('login.html', error=error)
 
 
-@auth_bp.route('/logout')
+@auth_frame.route('/logout')
 def logout():
     session.clear()
     return redirect('/login')

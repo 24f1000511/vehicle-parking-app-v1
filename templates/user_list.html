@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User List - Parking App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="logo_box">Parking App</div>
+        <div class="navbar-center">
+            <a class="nav_link" href="{{ url_for('admin.admin_dashboard') }}">Home</a>
+            <a class="nav_link" href="{{ url_for('admin.user_list') }}">Users</a>
+            <a class="nav_link" href="#">Search</a>
+            <a class="nav_link" href="#">Stats</a>
+            <a class="nav_link" href="#">Profile</a>
+        </div>
+        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+
+    <div class="page_wrapper">
+        <h2>User List</h2>
+
+        <table class="user_table">
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Name</th>
+                <th>Current Booking</th>
+                <th>History</th>
+            </tr>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.name }}</td>
+                <td>
+                    {% if user.active_spot %}
+                        Spot #{{ user.active_spot.id }} ({{ user.active_spot.lot.prime_location_name }})
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('admin.user_history', user_id=user.id) }}">History</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div class="back_top">
+            <a href="#">↑ Back to Top</a>
+        </div>
+    </div>
+
+</body>
+</html>

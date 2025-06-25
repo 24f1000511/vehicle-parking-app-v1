@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spot Details - Parking App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+    <div class="top_bar">
+        <div class="logo_box">Parking App</div>
+        <div class="page_title">Spot Details</div>
+        <a href="{{ url_for('auth.logout') }}" class="logout_link">Logout</a>
+    </div>
+
+    <div style="max-width: 900px; margin: 40px auto;">
+        <h2>Spot #{{ spot.id }}</h2>
+        <p><strong>Location:</strong> {{ spot.lot.prime_location_name }}</p>
+        <p><strong>Floor:</strong> {{ spot.floor }}</p>
+        <p><strong>Status:</strong> {% if spot.status == 'A' %}Available{% else %}Occupied{% endif %}</p>
+
+        {% if user %}
+            <p><strong>Occupied By:</strong> {{ user.name }} ({{ user.username }})</p>
+        {% endif %}
+
+        <a href="{{ url_for('admin.view_spots', lot_id=spot.lot_id) }}" class="back_link">← Back to Spots</a>
+    </div>
+</body>
+</html>

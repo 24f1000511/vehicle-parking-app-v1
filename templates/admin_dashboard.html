@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #91e4ff;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background-color: #5cc9e6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .logo_box {
+            background-color: #ffffff;
+            color: #2196f3;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1.1em;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            white-space: nowrap;
+        }
+
+        .navbar-center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1;
+            gap: 40px;
+        }
+
+        .nav_link {
+            color: white;
+            text-decoration: none;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .nav_link:hover {
+            text-decoration: underline;
+        }
+
+        .logout_link {
+            text-decoration: none;
+            color: #dc3545;
+            font-weight: bold;
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 1px solid #dc3545;
+            background-color: white;
+            transition: background-color 0.2s, color 0.2s;
+            white-space: nowrap;
+        }
+
+        .logout_link:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .page_wrapper {
+            margin-top: 90px;
+            padding: 0 30px 50px;
+        }
+
+        .flash_message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 5px;
+            margin: 20px auto;
+            border: 1px solid #c3e6cb;
+            text-align: center;
+            max-width: 800px;
+        }
+
+        .top_controls {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .top_controls a {
+            text-decoration: none;
+            color: #2196f3;
+            font-weight: bold;
+            font-size: 1.1em;
+            background: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2196f3;
+            margin-bottom: 20px;
+        }
+
+        .grid_parking {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 0 10px;
+        }
+
+        .lot_card {
+            background-color: #5cc9e6;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+            color: #003344;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+            font-size: 0.9em;
+        }
+
+        .lot_card:hover {
+            transform: translateY(-4px);
+        }
+
+        .lot_card a {
+            color: white;
+            text-decoration: underline;
+            display: inline-block;
+            margin: 4px 0;
+            font-weight: normal;
+        }
+
+        .lot_card a:hover {
+            opacity: 0.9;
+        }
+
+        form.inline-form {
+            display: inline;
+        }
+
+        .lot_actions {
+            margin-top: 6px;
+        }
+
+        .lot_actions button {
+            background: none;
+            border: none;
+            color: #ff0000;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .back_top {
+            text-align: center;
+            margin-top: 50px;
+            font-weight: bold;
+        }
+
+        .back_top a {
+            color: #2196f3;
+            text-decoration: none;
+        }
+
+        .back_top a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 992px) {
+            .grid_parking {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .grid_parking {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar-center {
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+
+            .nav_link {
+                font-size: 1em;
+            }
+
+            .logout_link {
+                font-size: 0.9em;
+                padding: 6px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="logo_box">Parking App</div>
+        <div class="navbar-center">
+            <a class="nav_link" href="#">Home</a>
+            <a class="nav_link" href="{{ url_for('admin.user_list') }}">Users</a>
+            <a class="nav_link" href="#">Search</a>
+            <a class="nav_link" href="#">Stats</a>
+            <a class="nav_link" href="#">Profile</a>
+        </div>
+        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+
+    <div class="page_wrapper">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash_message">
+                    {% for msg in messages %}
+                        {{ msg }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="top_controls">
+            <a href="{{ url_for('admin.add_parking_lot') }}">+ Add New Parking Lot</a>
+        </div>
+
+        <h2>Parking Lots</h2>
+        <div class="grid_parking">
+            {% for lot in lots %}
+                <div class="lot_card">
+                    <div>{{ lot.prime_location_name }}</div>
+                    <div style="font-weight: normal; font-size: 0.85em;">
+                        {{ lot.address }}<br>
+                        PIN: {{ lot.pin_code }}<br>
+                        ₹{{ lot.price }}<br>
+                        {{ lot.max_spots }} spots | {{ lot.num_floors }} floors
+                    </div>
+                    <div class="lot_actions">
+                        <a href="{{ url_for('admin.view_spots', lot_id=lot.id) }}">View</a> |
+                        <a href="{{ url_for('admin.edit_lot', lot_id=lot.id) }}">Edit</a> |
+                        <form class="inline-form" action="{{ url_for('admin.delete_lot', lot_id=lot.id) }}" method="POST" onsubmit="return confirm('Delete this lot?')">
+                            <button type="submit">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="back_top">
+            <a href="#">↑ Back to Top</a>
+        </div>
+    </div>
+
+</body>
+</html>

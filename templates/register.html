@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - Parking App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='login_styles.css') }}">
+</head>
+<body>
+    <div class="top_bar">
+        <div class="logo_box">Parking App</div>
+        <a href="{{ url_for('auth.logout') }}" class="logout_link">Logout</a>
+    </div>
+
+    <div class="main_content">
+        <div class="container">
+            <h1>Parking App</h1>
+            <h2>Sign Up</h2>
+            <form method="POST" action="/register">
+                <label for="fullname">Full Name</label>
+                <input type="text" name="name" id="fullname" required>
+
+                <label for="new_user">Username</label>
+                <input type="text" name="username" id="new_user" required>
+
+                <label for="new_pass">Password</label>
+                <input type="password" name="password" id="new_pass" required>
+
+                <button type="submit">Register</button>
+
+                <div class="link">
+                    <p>Already registered? <a href="/login">Login Here</a></p>
+                </div>
+
+                {% if error %}
+                    <div class="alert">{{ error }}</div>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="image_box">
+            <img src="{{ url_for('static', filename='parking.jpg') }}" alt="Parking Background">
+        </div>
+    </div>
+</body>
+</html>
