@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Reservation History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+    <div class="top_bar">
+        <div class="logo_box">Parking App</div>
+        <div class="page_title">Reservation History</div>
+        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+
+    <div class="history_container">
+        <h2>Your Reservation History</h2>
+
+        <form method="get" style="text-align:center; margin-bottom: 20px;">
+            <label for="range">Filter by date:</label>
+            <select name="range" onchange="this.form.submit()">
+                <option value="all" {% if selected_range == 'all' %}selected{% endif %}>All Time</option>
+                <option value="7d" {% if selected_range == '7d' %}selected{% endif %}>Last 7 Days</option>
+                <option value="30d" {% if selected_range == '30d' %}selected{% endif %}>Last 30 Days</option>
+            </select>
+        </form>
+
+        {% if history %}
+        <table class="history_table">
+            <tr>
+                <th>Reservation ID</th>
+                <th>Spot</th>
+                <th>Location</th>
+                <th>Floor</th>
+                <th>Booked At</th>
+                <th>Released At</th>
+                <th>Total Cost</th>
+            </tr>
+            {% for r in history %}
+            <tr>
+                <td>{{ r.id }}</td>
+                <td>Spot #{{ r.spot.id }}</td>
+                <td>{{ r.spot.lot.prime_location_name }}</td>
+                <td>{{ r.spot.floor }}</td>
+                <td>{{ r.parking_time.strftime('%Y-%m-%d %H:%M') if r.parking_time else '—' }}</td>
+                <td>
+                    {% if r.release_time %}
+                        {{ r.release_time.strftime('%Y-%m-%d %H:%M') }}
+                    {% else %}
+                        — Ongoing —
+                    {% endif %}
+                </td>
+                <td>₹{{ r.total_cost }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p style="text-align:center; font-weight:bold;">No reservations in this time range.</p>
+        {% endif %}
+
+        <a class="back_link" href="{{ url_for('user.user_dashboard') }}">← Back to Dashboard</a>
+    </div>
+</body>
+</html>

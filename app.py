@@ -3,6 +3,7 @@ from models.User import db, User
 from models.ParkingLot import ParkingLot
 from controllers.auth import auth_frame
 from controllers.admin import admin_frame
+from controllers.user import user_frame
 
 app = Flask(__name__)
 app.secret_key = 'super-secret-key-ig'
@@ -13,7 +14,7 @@ db.init_app(app)
 
 app.register_blueprint(auth_frame, url_prefix='/')
 app.register_blueprint(admin_frame)
-
+app.register_blueprint(user_frame)
 @app.before_request
 def create_tables():
     with app.app_context():

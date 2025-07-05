@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ lot.name }} - Reserve Spot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo_box">Parking App</div>
+        <div class="navbar-center">
+            <a class="nav_link" href="{{ url_for('user.user_dashboard') }}">Dashboard</a>
+            <a class="nav_link" href="{{ url_for('user.parking_history') }}">History</a>
+        </div>
+        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+
+    <div class="page_wrapper">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash_message">
+                    {% for message in messages %}
+                        {{ message }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <h2>Reserve in {{ lot.name }} ({{ lot.prime_location_name }})</h2>
+
+        <div class="top_controls">
+            <form method="POST" action="{{ url_for('user.reserve_first', lot_id=lot.id) }}">
+                <input type="text" name="vehicle_number" placeholder="Vehicle Number" required style="padding: 8px; margin-right: 10px;">
+                <input type="text" name="mobile_number" placeholder="Mobile Number" required style="padding: 8px; margin-right: 10px;">
+                <button type="submit" style="padding: 8px 16px;">Reserve First Available</button>
+            </form>
+        </div>
+
+        <h2>Available Spots</h2>
+        <div class="grid_parking">
+            {% for spot in spots %}
+                <div class="lot_card">
+                    <div>Spot #{{ spot.id }}</div>
+                    <div>Status: 
+                        {% if spot.status == 'A' %}
+                            <span style="color: green;">Available</span>
+                        {% elif spot.status == 'R' %}
+                            <span style="color: red;">Reserved</span>
+                        {% else %}
+                            <span style="color: black;">Unavailable</span>
+                        {% endif %}
+                    </div>
+                    <div>Floor: {{ spot.floor }}</div>
+                    {% if spot.status == 'A' %}
+                        <form method="POST" action="{{ url_for('user.reserve_manual', spot_id=spot.id) }}">
+                            <input type="hidden" name="vehicle_number" value="">
+                            <input type="hidden" name="mobile_number" value="">
+                            <button type="submit" onclick="
+                                event.preventDefault();
+                                const form = this.closest('form');
+                                const mainForm = document.querySelector('.top_controls form');
+                                form.vehicle_number.value = mainForm.vehicle_number.value;
+                                form.mobile_number.value = mainForm.mobile_number.value;
+                                form.submit();
+                            ">Reserve This Spot</button>
+                        </form>
+                    {% else %}
+                        <div style="margin-top: 10px;">Not Available</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="back_top">
+            <a href="{{ url_for('user.user_dashboard') }}">← Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

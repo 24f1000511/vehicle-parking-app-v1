@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+    <div class="top_bar">
+        <div class="logo_box">Parking App</div>
+        <div class="page_title">User Dashboard</div>
+        <a href="{{ url_for('auth.logout') }}" class="logout_link">Logout</a>
+    </div>
+
+    <div class="container">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash_message">
+                    {% for message in messages %}
+                        {{ message }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if active %}
+            <h2>Active Reservation</h2>
+            <div class="lot_card">
+                <p><strong>Spot ID:</strong> {{ active.spot_id }}</p>
+                <p><strong>Status:</strong> {{ active.spot.status }}</p>
+                <p><strong>Floor:</strong> {{ active.spot.floor }}</p>
+                <p><strong>Parking Time:</strong> {{ active.parking_time }}</p>
+                <a href="{{ url_for('user.release_spot', reservation_id=active.id) }}">
+                    <button>Release Spot</button>
+                </a>
+            </div>
+        {% endif %}
+
+        <h2>Available Parking Lots</h2>
+        <div class="grid_parking">
+            {% for lot in lots %}
+            <a href="{{ url_for('user.view_lot', lot_id=lot.id) }}" style="text-decoration: none;">
+                <div class="spot_box available">
+                    <p><strong>{{ lot.name }}</strong></p>
+                    <p>{{ lot.prime_location_name }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="{{ url_for('user.parking_history') }}" class="back_link">→ View Parking History</a>
+        </div>
+    </div>
+</body>
+</html>
