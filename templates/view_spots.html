@@ -7,13 +7,15 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
 </head>
 <body>
-    <div class="top_bar">
+    <div class="navbar">
         <div class="logo_box">Parking App</div>
-        <div class="page_title">Spots Overview</div>
-        <a href="{{ url_for('auth.logout') }}" class="logout_link">Logout</a>
+        <div class="navbar-center">
+            <a class="nav_link" href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
+        </div>
+        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
     </div>
 
-    <div style="max-width: 1000px; margin: 40px auto;">
+    <div class="page_wrapper">
         <h2>Parking Spots - {{ lot.prime_location_name }}</h2>
         <div class="grid_parking">
             {% for spot in spots %}

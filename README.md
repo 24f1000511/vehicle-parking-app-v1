@@ -6,3 +6,4 @@ Milestone 2 completed with login and register pages.
 Milestone 1 completed with databases and relationships defined.
 Milestone 3 completed with creation of admin dashboard and parking lot and spot creation.
 Milestone 4 completed with creation of user dashboard and reservation system.
+Milestone 6 completed with slot time calculation and parking cost.

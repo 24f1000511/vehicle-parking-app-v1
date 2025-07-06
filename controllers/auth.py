@@ -46,6 +46,15 @@ def login():
             error = "Invalid username or password."
 
     return render_template('login.html', error=error)
+@auth_frame.route('/profile')
+def profile():
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('auth.login'))
+
+    user = User.query.get_or_404(user_id)
+    history = user.reservations
+    return render_template('profile.html', user=user, history=history)
 
 @auth_frame.route('/logout')
 def logout():

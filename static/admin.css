@@ -1,21 +1,23 @@
 body {
+    margin: 0;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: #91e4ff;
-    margin: 0;
-    padding: 0;
     min-height: 100vh;
 }
 
-.top_bar {
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 70px;
     background-color: #5cc9e6;
-    padding: 15px 30px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    position: sticky;
-    top: 0;
-    z-index: 999;
+    padding: 0 20px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
 }
 
 .logo_box {
@@ -29,10 +31,23 @@ body {
     white-space: nowrap;
 }
 
-.page_title {
-    color: #333;
-    font-size: 1.3em;
-    font-weight: 500;
+.navbar-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-grow: 1;
+    gap: 40px;
+}
+
+.nav_link {
+    color: white;
+    text-decoration: none;
+    font-size: 1.2em;
+    font-weight: 600;
+}
+
+.nav_link:hover {
+    text-decoration: underline;
 }
 
 .logout_link {
@@ -52,13 +67,19 @@ body {
     color: white;
 }
 
-.container {
-    max-width: 900px;
-    margin: 40px auto;
-    background: #ffffff;
+.page_wrapper {
+    max-width: 1000px;
+    margin: 90px auto 0;
     padding: 30px;
+}
+
+.container {
+    background-color: #ffffff;
     border-radius: 10px;
+    padding: 30px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    margin: 0 auto;
+    max-width: 900px;
 }
 
 h1, h2 {
@@ -127,9 +148,10 @@ button:hover {
     color: #155724;
     padding: 12px;
     border-radius: 5px;
-    margin-bottom: 20px;
+    margin: 20px auto;
     border: 1px solid #c3e6cb;
     text-align: center;
+    max-width: 800px;
 }
 
 .grid_parking {
@@ -137,65 +159,111 @@ button:hover {
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 16px;
     margin-top: 30px;
+    padding: 0 10px;
 }
 
 .spot_box {
-    padding: 15px;
-    border-radius: 8px;
+    padding: 20px;
+    border-radius: 10px;
     font-weight: bold;
     text-align: center;
-    text-decoration: none;
     font-size: 0.95em;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
     color: black;
     transition: transform 0.2s ease;
+    background-color: #ffffff;
 }
 
 .spot_box:hover {
     transform: translateY(-3px);
 }
 
-.available {
-    background-color: #d4edda;
+.spot_box.available {
+    background-color: #e0f7e9;
+    border: 1px solid #b2dfdb;
 }
 
-.occupied {
-    background-color: #f8d7da;
-}
-.user_list {
-    margin-top: 40px;
+.spot_box.occupied {
+    background-color: #fbe9e7;
+    border: 1px solid #ef9a9a;
 }
 
-.user_list h2 {
-    color: #2196f3;
+.lot_card {
+    background-color: #5cc9e6;
+    border-radius: 12px;
+    padding: 12px;
     text-align: center;
-    margin-bottom: 20px;
+    font-weight: bold;
+    color: #003344;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+    font-size: 0.9em;
 }
 
-.user_table {
+.lot_card:hover {
+    transform: translateY(-4px);
+}
+
+.lot_card a {
+    color: white;
+    text-decoration: underline;
+    display: inline-block;
+    margin: 4px 0;
+    font-weight: normal;
+}
+
+.lot_card a:hover {
+    opacity: 0.9;
+}
+
+form.inline-form {
+    display: inline;
+}
+
+.lot_actions {
+    margin-top: 6px;
+}
+
+.lot_actions button {
+    background: none;
+    border: none;
+    color: #ff0000;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.9em;
+}
+
+.user_table,
+.history_table {
     width: 100%;
     border-collapse: collapse;
+    margin-top: 20px;
     background-color: #ffffff;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    border-radius: 8px;
+    border-radius: 10px;
     overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
-.user_table th, .user_table td {
+.user_table th,
+.user_table td,
+.history_table th,
+.history_table td {
     padding: 12px 16px;
     text-align: left;
     border-bottom: 1px solid #e0e0e0;
 }
 
-.user_table th {
+.user_table th,
+.history_table th {
     background-color: #5cc9e6;
     color: white;
     font-size: 1em;
     font-weight: bold;
 }
 
-.user_table tr:hover {
-    background-color: #f1f9ff;
+.user_table tr:hover,
+.history_table tr:hover {
+    background-color: #f1f1f1;
 }
 
 .user_table a {
@@ -217,79 +285,28 @@ button:hover {
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 
-.history_container h2 {
-    text-align: center;
-    color: #2196f3;
-    margin-bottom: 30px;
+@media (max-width: 992px) {
+    .grid_parking {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
-.history_table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-}
+@media (max-width: 600px) {
+    .grid_parking {
+        grid-template-columns: 1fr;
+    }
 
-.history_table th, .history_table td {
-    padding: 12px 16px;
-    border-bottom: 1px solid #ddd;
-    text-align: left;
-}
+    .navbar-center {
+        flex-wrap: wrap;
+        gap: 20px;
+    }
 
-.history_table th {
-    background-color: #5cc9e6;
-    color: white;
-    font-size: 1em;
-}
+    .nav_link {
+        font-size: 1em;
+    }
 
-.history_table tr:hover {
-    background-color: #f1f1f1;
-}
-/* Ensures consistent padding and alignment for the dashboard */
-.page_wrapper {
-    max-width: 1000px;
-    margin: 80px auto;
-    padding: 30px;
-}
-
-/* Container for wrapping inner content in a white card */
-.container {
-    background-color: #ffffff;
-    border-radius: 10px;
-    padding: 30px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-    margin: 0 auto;
-    max-width: 900px;
-}
-
-.lot_card {
-    background-color: #f0f9ff;
-    border: 1px solid #cce7ff;
-    border-radius: 10px;
-    padding: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-}
-
-.spot_box {
-    background-color: #ffffff;
-    border-radius: 10px;
-    padding: 20px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    transition: transform 0.2s ease;
-    text-align: center;
-    font-weight: bold;
-}
-
-.spot_box:hover {
-    transform: translateY(-3px);
-}
-
-.spot_box.available {
-    background-color: #e0f7e9;
-    border: 1px solid #b2dfdb;
-}
-
-.spot_box.occupied {
-    background-color: #fbe9e7;
-    border: 1px solid #ef9a9a;
+    .logout_link {
+        font-size: 0.9em;
+        padding: 6px 10px;
+    }
 }

@@ -5,10 +5,15 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
 </head>
 <body>
-    <div class="top_bar">
+    <div class="navbar">
         <div class="logo_box">Parking App</div>
-        <div class="page_title">User Dashboard</div>
-        <a href="{{ url_for('auth.logout') }}" class="logout_link">Logout</a>
+        <div class="navbar-center">
+            <a class="nav_link" href="{{ url_for('admin.admin_dashboard') }}">Home</a>
+            <a class="nav_link" href="#">Search</a>
+            <a class="nav_link" href="#">Stats</a>
+            <a class="nav_link" href="{{ url_for('auth.profile') }}">Profile</a>
+        </div>
+        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
     </div>
 
     <div class="container">

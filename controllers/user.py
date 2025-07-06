@@ -113,21 +113,32 @@ def reserve_manual(spot_id):
 @login_required
 def release_spot(reservation_id):
     reservation = Reservation.query.get_or_404(reservation_id)
+
     if reservation.user_id != session['user_id'] or reservation.release_time is not None:
         flash("Invalid reservation release request.")
         return redirect(url_for('user.user_dashboard'))
 
     reservation.release_time = datetime.now()
-    duration = (reservation.release_time - reservation.parking_time).total_seconds() / 3600
-    duration = max(duration, 1)
-    reservation.total_cost = round(duration * reservation.cost_per_hour, 2)
+
+    duration_seconds = (reservation.release_time - reservation.parking_time).total_seconds()
+    duration_hours = round(duration_seconds / 3600, 2)
+
+    if duration_hours < 1:
+        duration_hours = 1  
+
+    reservation.total_cost = round(duration_hours * reservation.cost_per_hour, 2)
 
     spot = ParkingSpot.query.get(reservation.spot_id)
-    spot.status = 'A'
+    if spot:
+        spot.status = 'A'
 
     db.session.commit()
 
-    flash(f"Spot released. Total cost: ₹{reservation.total_cost}")
+    formatted_start = reservation.parking_time.strftime('%d %b %Y, %I:%M %p')
+    formatted_end = reservation.release_time.strftime('%d %b %Y, %I:%M %p')
+    flash(f"Spot released.\nStart: {formatted_start}\nEnd: {formatted_end}\n"
+          f"Duration: {duration_hours:.2f} hours\nTotal Cost: ₹{reservation.total_cost:.2f}")
+    
     return redirect(url_for('user.parking_history'))
 
 @user_frame.route('/parking_history')

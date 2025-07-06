@@ -14,7 +14,7 @@
             <a class="nav_link" href="{{ url_for('admin.user_list') }}">Users</a>
             <a class="nav_link" href="#">Search</a>
             <a class="nav_link" href="#">Stats</a>
-            <a class="nav_link" href="#">Profile</a>
+            <a class="nav_link" href="{{ url_for('auth.profile') }}">Profile</a>
         </div>
         <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
     </div>
@@ -39,7 +39,7 @@
                     {% if user.active_spot %}
                         Spot #{{ user.active_spot.id }} ({{ user.active_spot.lot.prime_location_name }})
                     {% else %}
-                        —
+                        — 
                     {% endif %}
                 </td>
                 <td>

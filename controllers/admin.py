@@ -21,11 +21,9 @@ def admin_required(f):
 def admin_dashboard():
     lots = ParkingLot.query.all()
     users = User.query.all()
-
     for user in users:
         active = next((r for r in user.reservations if r.release_time is None), None)
         user.active_spot = active.spot if active else None
-
     return render_template('admin_dashboard.html', lots=lots, users=users)
 
 @admin_frame.route('/add_parking_lot', methods=['GET', 'POST'])
@@ -54,13 +52,11 @@ def add_parking_lot():
 
         spots_per_floor = max_spots // num_floors
         remaining = max_spots % num_floors
-        spot_id = 1
 
         for floor in range(1, num_floors + 1):
             count = spots_per_floor + (1 if floor <= remaining else 0)
             for _ in range(count):
                 db.session.add(ParkingSpot(lot_id=new_lot.id, floor=floor))
-                spot_id += 1
 
         db.session.commit()
         flash('Parking lot added and spots auto-generated!')
@@ -108,6 +104,7 @@ def delete_lot(lot_id):
     db.session.commit()
     flash('Parking lot deleted successfully!')
     return redirect(url_for('admin.admin_dashboard'))
+
 @admin_frame.route('/users')
 @admin_required
 def user_list():
@@ -116,9 +113,10 @@ def user_list():
         active = next((r for r in user.reservations if r.release_time is None), None)
         user.active_spot = active.spot if active else None
     return render_template('user_list.html', users=users)
+
 @admin_frame.route('/user_history/<int:user_id>')
 @admin_required
 def user_history(user_id):
     user = User.query.get_or_404(user_id)
-    history = Reservation.query.filter_by(user_id=user.id).all()
+    history = Reservation.query.filter_by(user_id=user.id).order_by(Reservation.parking_time.desc()).all()
     return render_template('user_history.html', user=user, history=history)
