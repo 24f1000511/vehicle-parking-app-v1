@@ -8,8 +8,8 @@
     <div class="navbar">
         <div class="logo_box">Parking App</div>
         <div class="navbar-center">
-            <a class="nav_link" href="{{ url_for('admin.admin_dashboard') }}">Home</a>
-            <a class="nav_link" href="#">Search</a>
+            <a class="nav_link" href="{{ url_for('user.user_dashboard') }}">Home</a>
+            <a class="nav_link" href="{{ url_for('user.search') }}">Search</a>
             <a class="nav_link" href="#">Stats</a>
             <a class="nav_link" href="{{ url_for('auth.profile') }}">Profile</a>
         </div>
@@ -30,7 +30,7 @@
         {% if active %}
             <h2>Active Reservation</h2>
             <div class="lot_card">
-                <p><strong>Spot ID:</strong> {{ active.spot_id }}</p>
+                <p><strong>Location:</strong> {{ active.spot.lot.prime_location_name }}</p>
                 <p><strong>Status:</strong> {{ active.spot.status }}</p>
                 <p><strong>Floor:</strong> {{ active.spot.floor }}</p>
                 <p><strong>Parking Time:</strong> {{ active.parking_time }}</p>

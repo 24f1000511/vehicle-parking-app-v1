@@ -120,3 +120,16 @@ def user_history(user_id):
     user = User.query.get_or_404(user_id)
     history = Reservation.query.filter_by(user_id=user.id).order_by(Reservation.parking_time.desc()).all()
     return render_template('user_history.html', user=user, history=history)
+
+@admin_frame.route('/search')
+@admin_required
+def search():
+    query = request.args.get('q', '').strip().lower()
+    users = User.query.filter(User.name.ilike(f"%{query}%")).all()
+    reservations = Reservation.query.filter(Reservation.vehicle_number.ilike(f"%{query}%")).all()
+    users_from_vehicles = {r.user for r in reservations if r.user}
+
+    combined_users = list(set(users + list(users_from_vehicles)))
+
+    lots = ParkingLot.query.filter(ParkingLot.prime_location_name.ilike(f"%{query}%")).all()
+    return render_template('admin_search.html', query=query, users=combined_users, lots=lots)

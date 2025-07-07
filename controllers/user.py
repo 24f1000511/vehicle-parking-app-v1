@@ -161,3 +161,14 @@ def parking_history():
 
     history = query.order_by(Reservation.parking_time.desc()).all()
     return render_template('parking_history.html', history=history, selected_range=range_filter)
+
+@user_frame.route('/search')
+def search():
+    if 'user_id' not in session:
+        flash('Login required.')
+        return redirect(url_for('auth.login'))
+
+    query = request.args.get('q', '').strip().lower()
+    lots = ParkingLot.query.filter(ParkingLot.prime_location_name.ilike(f"%{query}%")).all()
+
+    return render_template('user_search.html', query=query, lots=lots)

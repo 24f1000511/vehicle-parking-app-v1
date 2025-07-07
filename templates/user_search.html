@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Search Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo_box">Parking App</div>
+        <div class="navbar-center">
+            <a class="nav_link" href="{{ url_for('user.user_dashboard') }}">Dashboard</a>
+            <a class="nav_link" href="{{ url_for('user.parking_history') }}">History</a>
+            <a class="nav_link" href="{{ url_for('user.search') }}">Search</a>
+            <a class="nav_link" href="{{ url_for('auth.profile') }}">Profile</a>
+        </div>
+        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+
+    <div class="search_wrapper">
+        <form class="search_form" method="get" action="{{ url_for('user.search') }}">
+            <div class="search_container">
+                <input type="text" name="q" placeholder="Search locations..." required>
+                <button type="submit">🔍</button>
+            </div>
+        </form>
+    </div>
+
+
+    <div class="search_results">
+        <h2>Search Results for "{{ query }}"</h2>
+
+        <h3>Matched Parking Locations</h3>
+        {% if lots %}
+            <ul>
+                {% for lot in lots %}
+                    <li>
+                        <strong>{{ lot.prime_location_name }}</strong><br>
+                        {{ lot.address }} — 
+                        <a href="{{ url_for('user.view_lot', lot_id=lot.id) }}">Reserve Spot</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No matching parking locations found.</p>
+        {% endif %}
+
+        <div class="back_top" style="margin-top: 30px;">
+            <a href="{{ url_for('user.user_dashboard') }}">← Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>
