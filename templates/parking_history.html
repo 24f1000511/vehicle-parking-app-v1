@@ -44,7 +44,7 @@
             {% for r in history %}
             <tr>
                 <td>{{ r.id }}</td>
-                <td>Spot #{{ r.spot.id }}</td>
+                <td>Spot {{ r.spot.spot_number }}</td>
                 <td>{{ r.spot.lot.prime_location_name }}</td>
                 <td>{{ r.spot.floor }}</td>
                 <td>{{ r.parking_time.strftime('%Y-%m-%d %H:%M') if r.parking_time else '—' }}</td>

@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <title>Admin Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+
 </head>
 <body>
 
@@ -33,31 +35,50 @@
 
         <div class="top_controls">
             <a href="{{ url_for('admin.add_parking_lot') }}">+ Add New Parking Lot</a>
+            <a href="{{ url_for('admin.all_reservations') }}"> View All Reservations</a>
+
         </div>
 
         <h2>Parking Lots</h2>
         <div class="grid_parking">
             {% for lot in lots %}
-                <div class="lot_card">
-                    <div>{{ lot.prime_location_name }}</div>
-                    <div style="font-weight: normal; font-size: 0.85em;">
-                        {{ lot.address }}<br>
-                        PIN: {{ lot.pin_code }}<br>
-                        ₹{{ lot.price }}<br>
+                <div class="lot_card" style="
+                    font-family: 'Roboto', sans-serif;
+                    background-color: #5ac9ea;
+                    padding: 20px;
+                    border-radius: 14px;
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                    margin: 16px;
+                    text-align: center;
+                ">
+                    <div style="font-size: 1.3em; font-weight: 600; margin-bottom: 6px;">
+                        {{ lot.prime_location_name }}
+                    </div>
+                    <div style="font-size: 1em; margin-bottom: 6px;">
+                        {{ lot.address }}, PIN: {{ lot.pin_code }}
+                    </div>
+                    <div style="font-size: 1.2em; font-weight: 500; color: #003366; margin-bottom: 6px;">
+                        ₹{{ lot.price }}
+                    </div>
+                    <div style="font-size: 0.95em; color: #222; margin-bottom: 12px;">
                         {{ lot.max_spots }} spots | {{ lot.num_floors }} floors
                     </div>
-                    <div class="lot_actions">
-                        <a href="{{ url_for('admin.view_spots', lot_id=lot.id) }}">View</a> |
-                        <a href="{{ url_for('admin.edit_lot', lot_id=lot.id) }}">Edit</a> |
-                        <form class="inline-form" action="{{ url_for('admin.delete_lot', lot_id=lot.id) }}" method="POST" onsubmit="return confirm('Delete this lot?')">
-                            <button type="submit">Delete</button>
+                    <div class="lot_actions" style="margin-top: 10px;">
+                        <a href="{{ url_for('admin.view_spots', lot_id=lot.id) }}" style="color: white; text-decoration: underline; margin: 0 8px;">View</a> |
+                        <a href="{{ url_for('admin.edit_lot', lot_id=lot.id) }}" style="color: white; text-decoration: underline; margin: 0 8px;">Edit</a>
+                        <form class="inline-form" action="{{ url_for('admin.delete_lot', lot_id=lot.id) }}" method="POST"
+                            onsubmit="return confirm('Delete this lot?')" style="margin-top: 10px;">
+                            <button type="submit" style="color: red; background: none; border: none; font-weight: bold; cursor: pointer;">
+                                Delete
+                            </button>
                         </form>
                     </div>
                 </div>
             {% endfor %}
         </div>
 
-        <div class="back_top">
+
+        <div class="back_link">
             <a href="#">↑ Back to Top</a>
         </div>
     </div>

@@ -35,7 +35,13 @@
         <label>Number of Floors</label>
         <input type="number" name="num_floors" value="1" required>
 
-        <label><input type="checkbox" name="premium"> Premium</label>
+        <div class="form_group">
+            <label>
+                <input type="checkbox" name="premium">
+                    Premium Lot
+            </label>
+        </div>
+
 
         <button type="submit">Create</button>
         <a href="{{ url_for('admin.admin_dashboard') }}" class="back_link">← Back to Admin Dashboard</a>

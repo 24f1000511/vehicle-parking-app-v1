@@ -22,6 +22,8 @@ def login_required(f):
 def user_dashboard():
     lots = ParkingLot.query.all()
     active = Reservation.query.filter_by(user_id=session['user_id'], release_time=None).first()
+    for lot in lots:
+        lot.available_spots = sum(1 for spot in lot.spots if spot.status == 'A')
     return render_template('user_dashboard.html', lots=lots, active=active)
 
 @user_frame.route('/lot/<int:lot_id>')
@@ -56,17 +58,9 @@ def reserve_first(lot_id):
     db.session.commit()
 
     lot = ParkingLot.query.get(lot_id)
-    reservation = Reservation(
-        spot_id=spot.id,
-        user_id=user_id,
-        vehicle_number=vehicle_number,
-        mobile_number=mobile_number,
-        cost_per_hour=lot.price,
-        total_cost=0
-    )
+    reservation = Reservation(spot_id=spot.id,user_id=user_id,vehicle_number=vehicle_number,mobile_number=mobile_number,cost_per_hour=lot.price,total_cost=0)
     db.session.add(reservation)
     db.session.commit()
-
     flash("Spot reserved successfully.")
     return redirect(url_for('user.user_dashboard'))
 
@@ -95,14 +89,7 @@ def reserve_manual(spot_id):
     db.session.commit()
 
     lot = ParkingLot.query.get(spot.lot_id)
-    reservation = Reservation(
-        spot_id=spot.id,
-        user_id=user_id,
-        vehicle_number=vehicle_number,
-        mobile_number=mobile_number,
-        cost_per_hour=lot.price,
-        total_cost=0
-    )
+    reservation = Reservation(spot_id=spot.id,user_id=user_id,vehicle_number=vehicle_number,mobile_number=mobile_number,cost_per_hour=lot.price,total_cost=0)
     db.session.add(reservation)
     db.session.commit()
 
@@ -119,16 +106,40 @@ def release_spot(reservation_id):
         return redirect(url_for('user.user_dashboard'))
 
     reservation.release_time = datetime.now()
-
     duration_seconds = (reservation.release_time - reservation.parking_time).total_seconds()
     duration_hours = round(duration_seconds / 3600, 2)
 
     if duration_hours < 1:
-        duration_hours = 1  
-
-    reservation.total_cost = round(duration_hours * reservation.cost_per_hour, 2)
+        duration_hours = 1
 
     spot = ParkingSpot.query.get(reservation.spot_id)
+    lot = ParkingLot.query.get(spot.lot_id) if spot else None
+
+    fine = 0
+    warning_msg = ""
+    if lot and lot.premium:
+        chargeable_hours = min(duration_hours, 24)
+        reservation.total_cost = round(chargeable_hours * reservation.cost_per_hour, 2)
+    else:
+        if duration_hours <= 24:
+            reservation.total_cost = round(duration_hours * reservation.cost_per_hour, 2)
+        else:
+            base_cost = 24 * reservation.cost_per_hour
+            extra_hours = duration_hours - 24
+            extra_days = int(extra_hours // 24)
+            if extra_hours % 24 > 0:
+                extra_days += 1
+
+            late_hours = duration_hours - 36
+            if late_hours > 0:
+                fine_days = int(late_hours // 24)
+                if late_hours % 24 > 0:
+                    fine_days += 1
+                fine = fine_days * 500
+                warning_msg = f" Your reservation exceeded the 36-hour limit. A fine of ₹{fine} has been applied. Please release your spot within 24 hours to avoid a ₹500 fine per day."
+
+            reservation.total_cost = round(base_cost + fine, 2)
+
     if spot:
         spot.status = 'A'
 
@@ -136,9 +147,19 @@ def release_spot(reservation_id):
 
     formatted_start = reservation.parking_time.strftime('%d %b %Y, %I:%M %p')
     formatted_end = reservation.release_time.strftime('%d %b %Y, %I:%M %p')
-    flash(f"Spot released.\nStart: {formatted_start}\nEnd: {formatted_end}\n"
-          f"Duration: {duration_hours:.2f} hours\nTotal Cost: ₹{reservation.total_cost:.2f}")
-    
+
+    full_message = (
+        f"Spot released.\n"
+        f"Start: {formatted_start}\n"
+        f"End: {formatted_end}\n"
+        f"Duration: {duration_hours:.2f} hours\n"
+        f"Total Cost: ₹{reservation.total_cost:.2f}"
+    )
+
+    if warning_msg:
+        full_message += f"\n\n{warning_msg}"
+
+    flash(full_message)
     return redirect(url_for('user.parking_history'))
 
 @user_frame.route('/parking_history')

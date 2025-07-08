@@ -3,6 +3,7 @@ from models.User import db, User
 from models.ParkingLot import ParkingLot
 from models.ParkingSpot import ParkingSpot
 from models.Reservation import Reservation
+from datetime import datetime, timedelta
 from functools import wraps
 
 admin_frame = Blueprint('admin', __name__, url_prefix='/admin')
@@ -50,13 +51,20 @@ def add_parking_lot():
         db.session.add(new_lot)
         db.session.commit()
 
+        current_spot_number = 1
         spots_per_floor = max_spots // num_floors
         remaining = max_spots % num_floors
 
         for floor in range(1, num_floors + 1):
             count = spots_per_floor + (1 if floor <= remaining else 0)
             for _ in range(count):
-                db.session.add(ParkingSpot(lot_id=new_lot.id, floor=floor))
+                db.session.add(ParkingSpot(
+                    lot_id=new_lot.id,
+                    floor=floor,
+                    spot_number=current_spot_number,
+                    premium=premium
+                ))
+                current_spot_number += 1
 
         db.session.commit()
         flash('Parking lot added and spots auto-generated!')
@@ -68,17 +76,51 @@ def add_parking_lot():
 @admin_required
 def edit_lot(lot_id):
     lot = ParkingLot.query.get_or_404(lot_id)
+
     if request.method == 'POST':
         lot.prime_location_name = request.form['prime_location_name']
         lot.address = request.form['address']
         lot.pin_code = request.form['pin_code']
         lot.price = float(request.form['price'])
-        lot.max_spots = int(request.form['max_spots'])
-        lot.num_floors = int(request.form['num_floors'])
+        new_max_spots = int(request.form['max_spots'])
+        new_num_floors = int(request.form['num_floors'])
         lot.premium = 'premium' in request.form
+
+        if lot.max_spots != new_max_spots or lot.num_floors != new_num_floors:
+            all_spots = ParkingSpot.query.filter_by(lot_id=lot.id).all()
+            with db.session.no_autoflush:
+                for spot in all_spots:
+                    has_reservation = Reservation.query.filter_by(spot_id=spot.id).first()
+                    if not has_reservation:
+                        db.session.delete(spot)
+                db.session.commit()
+
+            reserved_spots = ParkingSpot.query.filter_by(lot_id=lot.id).all()
+            reserved_count = len(reserved_spots)
+
+            remaining_spots = new_max_spots - reserved_count
+            current_spot_number = reserved_count + 1
+            spots_per_floor = remaining_spots // new_num_floors
+            extra = remaining_spots % new_num_floors
+
+            for floor in range(1, new_num_floors + 1):
+                count = spots_per_floor + (1 if floor <= extra else 0)
+                for _ in range(count):
+                    db.session.add(ParkingSpot(
+                        lot_id=lot.id,
+                        floor=floor,
+                        spot_number=current_spot_number,
+                        premium=lot.premium
+                    ))
+                    current_spot_number += 1
+
+            lot.max_spots = new_max_spots
+            lot.num_floors = new_num_floors
+
         db.session.commit()
-        flash("Parking lot updated.")
+        flash("Parking lot updated. Free spots regenerated.")
         return redirect(url_for('admin.admin_dashboard'))
+
     return render_template('edit_parking_lot.html', lot=lot)
 
 @admin_frame.route('/view_spots/<int:lot_id>')
@@ -130,6 +172,22 @@ def search():
     users_from_vehicles = {r.user for r in reservations if r.user}
 
     combined_users = list(set(users + list(users_from_vehicles)))
-
     lots = ParkingLot.query.filter(ParkingLot.prime_location_name.ilike(f"%{query}%")).all()
     return render_template('admin_search.html', query=query, users=combined_users, lots=lots)
+
+@admin_frame.route('/reservations')
+@admin_required
+def all_reservations():
+    filter = request.args.get('filter', 'all')
+    now = datetime.now()
+
+    if filter == 'last_7_days':
+        cutoff = now - timedelta(days=7)
+        reservations = Reservation.query.filter(Reservation.parking_time >= cutoff).order_by(Reservation.parking_time.desc()).all()
+    elif filter == 'last_30_days':
+        cutoff = now - timedelta(days=30)
+        reservations = Reservation.query.filter(Reservation.parking_time >= cutoff).order_by(Reservation.parking_time.desc()).all()
+    else:
+        reservations = Reservation.query.order_by(Reservation.parking_time.desc()).all()
+
+    return render_template('reservations.html', reservations=reservations, filter=filter)

@@ -21,7 +21,7 @@
             {% for spot in spots %}
                 <a class="spot_box {% if spot.status == 'A' %}available{% else %}occupied{% endif %}"
                    href="{{ url_for('admin.spot_details', spot_id=spot.id) }}">
-                    Spot #{{ spot.id }}<br>Floor: {{ spot.floor }}
+                    Spot {{ spot.spot_number }}<br>Floor: {{ spot.floor }}
                 </a>
             {% endfor %}
         </div>
@@ -29,3 +29,4 @@
     </div>
 </body>
 </html>
+

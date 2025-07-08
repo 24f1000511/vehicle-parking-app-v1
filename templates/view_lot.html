@@ -40,7 +40,7 @@
         <div class="grid_parking">
             {% for spot in spots %}
                 <div class="lot_card">
-                    <div>Spot #{{ spot.id }}</div>
+                    <div>Spot {{ spot.spot_number }}</div>
                     <div>Status: 
                         {% if spot.status == 'A' %}
                             <span style="color: green;">Available</span>

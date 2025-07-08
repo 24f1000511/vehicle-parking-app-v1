@@ -2,9 +2,11 @@
 <html>
 <head>
     <title>User Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
 </head>
-<body>
+<body style="font-family: 'Roboto', sans-serif; margin: 0;">
+
     <div class="navbar">
         <div class="logo_box">Parking App</div>
         <div class="navbar-center">
@@ -16,45 +18,67 @@
         <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
     </div>
 
-    <div class="container">
-        {% with messages = get_flashed_messages() %}
-            {% if messages %}
-                <div class="flash_message">
-                    {% for message in messages %}
-                        {{ message }}
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
-
-        {% if active %}
-            <h2>Active Reservation</h2>
-            <div class="lot_card">
-                <p><strong>Location:</strong> {{ active.spot.lot.prime_location_name }}</p>
-                <p><strong>Status:</strong> {{ active.spot.status }}</p>
-                <p><strong>Floor:</strong> {{ active.spot.floor }}</p>
-                <p><strong>Parking Time:</strong> {{ active.parking_time }}</p>
-                <a href="{{ url_for('user.release_spot', reservation_id=active.id) }}">
-                    <button>Release Spot</button>
-                </a>
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash_message">
+                {% for message in messages %}
+                    {{ message }}
+                {% endfor %}
             </div>
         {% endif %}
+    {% endwith %}
 
-        <h2>Available Parking Lots</h2>
-        <div class="grid_parking">
-            {% for lot in lots %}
+    {% if active %}
+        <h2 style="text-align: center; margin-top: 30px;">Active Reservation</h2>
+        <div class="lot_card" style="
+            background-color: #5ac9ea;
+            padding: 20px;
+            border-radius: 14px;
+            max-width: 500px;
+            margin: 20px auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        ">
+            <p><strong>Location:</strong> {{ active.spot.lot.prime_location_name }}</p>
+            <p><strong>Status:</strong> {{ active.spot.status }}</p>
+            <p><strong>Floor:</strong> {{ active.spot.floor }}</p>
+            <p><strong>Parking Time:</strong> {{ active.parking_time }}</p>
+            <a href="{{ url_for('user.release_spot', reservation_id=active.id) }}">
+                <button style="margin-top: 10px;">Release Spot</button>
+            </a>
+        </div>
+    {% endif %}
+    <h2 style="text-align: center; margin-top: 40px;">Available Parking Lots</h2>
+    <p style="text-align: center; margin-top: -10px; font-size: 0.95em; color: #444;">
+        <em>Premium lots allow a maximum of 24 hours parking.</em><br>
+        <em>Non-premium lots will charge ₹150 per day after the first 24 hours.</em>
+    </p>
+
+    <div class="grid_parking" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; padding: 20px;">
+        {% for lot in lots %}
             <a href="{{ url_for('user.view_lot', lot_id=lot.id) }}" style="text-decoration: none;">
-                <div class="spot_box available">
-                    <p><strong>{{ lot.name }}</strong></p>
-                    <p>{{ lot.prime_location_name }}</p>
+                <div class="lot_card" style="
+                    background-color: #5ac9ea;
+                    padding: 20px;
+                    border-radius: 14px;
+                    width: 280px;
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                    color: #000;
+                    text-align: center;
+                ">
+                    <div style="font-size: 1.3em; font-weight: bold;">{{ lot.name }}</div>
+                    <div style="margin: 6px 0;">{{ lot.address }}, PIN: {{ lot.pin_code }}</div>
+                    <div style="font-weight: 500; color: #444;">{{ 'Premium Lot' if lot.premium else 'Regular Lot' }}</div>
+                    <div style="font-size: 1.4em; font-weight: bold; margin-top: 10px;">₹{{ lot.price }}<span style="font-size: 0.75em;">/hr</span></div>
+                    <div style="margin-top: 8px;">Available Spots: {{ lot.available_spots }}</div>
                 </div>
             </a>
-            {% endfor %}
-        </div>
-
-        <div style="text-align: center; margin-top: 30px;">
-            <a href="{{ url_for('user.parking_history') }}" class="back_link">→ View Parking History</a>
-        </div>
+        {% endfor %}
     </div>
+
+    <div style="text-align: center; margin: 40px 0;">
+        <a href="{{ url_for('user.parking_history') }}" class="back_link">→ View Parking History</a>
+    </div>
+
 </body>
 </html>

@@ -243,6 +243,24 @@ form.inline-form {
     overflow: hidden;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
+.top_controls {
+    text-align: right;
+    margin: 20px;
+}
+
+.top_controls a {
+    display: inline-block;
+    padding: 10px 16px;
+    background-color: #5cc9e6;
+    color: #2069c8;
+    border-radius: 6px;
+    font-weight: bold;
+    transition: background-color 0.2s ease;
+}
+
+.top_controls a:hover {
+    background-color: #0056b3;
+}
 
 .user_table th,
 .user_table td,
@@ -365,4 +383,42 @@ form.inline-form {
 .search_results li {
     padding: 12px;
     border-bottom: 1px solid #ccc;
+}
+.profile_box {
+    flex: 1;
+    background-color: #e6f2ff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.profile_box h2 {
+    margin-top: 0;
+}
+
+.profile_box p {
+    margin: 10px 0;
+    font-size: 16px;
+}
+
+.history_table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 30px;
+}
+
+.history_table th, .history_table td {
+    padding: 10px;
+    border: 1px solid #ccc;
+    text-align: center;
+}
+
+.history_table th {
+    background-color: #f2f2f2;
+    color: black
+}
+
+.back_top {
+    text-align: center;
+    margin-top: 40px;
 }

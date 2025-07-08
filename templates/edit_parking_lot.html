@@ -35,7 +35,10 @@
         <label>Number of Floors</label>
         <input type="number" name="num_floors" value="{{ lot.num_floors }}" required>
 
-        <label><input type="checkbox" name="premium" {% if lot.premium %}checked{% endif %}> Premium</label>
+        <label>
+            <input type="checkbox" name="premium" {% if lot.premium %}checked{% endif %}>
+            Premium
+        </label>
 
         <button type="submit">Save Changes</button>
         <a href="{{ url_for('admin.admin_dashboard') }}" class="back_link">← Back to Admin Dashboard</a>
