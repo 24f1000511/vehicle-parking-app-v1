@@ -87,19 +87,27 @@ def edit_lot(lot_id):
         lot.premium = 'premium' in request.form
 
         if lot.max_spots != new_max_spots or lot.num_floors != new_num_floors:
-            all_spots = ParkingSpot.query.filter_by(lot_id=lot.id).all()
-            with db.session.no_autoflush:
-                for spot in all_spots:
-                    has_reservation = Reservation.query.filter_by(spot_id=spot.id).first()
-                    if not has_reservation:
-                        db.session.delete(spot)
-                db.session.commit()
+            existing_spots = ParkingSpot.query.filter_by(lot_id=lot.id).all()
 
-            reserved_spots = ParkingSpot.query.filter_by(lot_id=lot.id).all()
+            reserved_spots = []
+            free_spots = []
+
+            for s in existing_spots:
+                has_reservation = Reservation.query.filter_by(spot_id=s.id).first()
+                if has_reservation:
+                    reserved_spots.append(s)
+                else:
+                    db.session.delete(s)
+            db.session.commit()
+
             reserved_count = len(reserved_spots)
-
             remaining_spots = new_max_spots - reserved_count
-            current_spot_number = reserved_count + 1
+            current_spot_number = 1
+
+            for spot in reserved_spots:
+                spot.spot_number = current_spot_number
+                current_spot_number += 1
+
             spots_per_floor = remaining_spots // new_num_floors
             extra = remaining_spots % new_num_floors
 
@@ -118,10 +126,11 @@ def edit_lot(lot_id):
             lot.num_floors = new_num_floors
 
         db.session.commit()
-        flash("Parking lot updated. Free spots regenerated.")
+        flash("Parking lot updated.")
         return redirect(url_for('admin.admin_dashboard'))
 
     return render_template('edit_parking_lot.html', lot=lot)
+
 
 @admin_frame.route('/view_spots/<int:lot_id>')
 @admin_required

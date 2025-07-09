@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Parking Stats</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart_container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        canvas {
+            margin: 0 auto;
+            max-height: 400px;
+        }
+
+        .back_link {
+            text-align: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo_box">Parking App</div>
+        <div class="navbar-center">
+            {% if role == 'admin' %}
+                <a class="nav_link" href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
+            {% else %}
+                <a class="nav_link" href="{{ url_for('user.user_dashboard') }}">Dashboard</a>
+            {% endif %}
+            <a class="nav_link" href="{{ url_for('auth.profile') }}">Profile</a>
+        </div>
+        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+
+    <div class="page_wrapper">
+
+        {% if role == 'admin' %}
+            <div class="chart_container">
+                <h2>Daily Reservation Count (Last 7 Days)</h2>
+                <canvas id="reservationsChart"></canvas>
+            </div>
+
+            <div class="chart_container">
+                <h2>Top 5 Most Used Parking Lots</h2>
+                <canvas id="topLotsChart"></canvas>
+            </div>
+
+        {% else %}
+            <div class="chart_container">
+                <h2>Parking Frequency by Day</h2>
+                <canvas id="userHistoryChart"></canvas>
+            </div>
+
+            <div class="chart_container">
+                <h2>Parking Duration (in hours)</h2>
+                <canvas id="durationChart"></canvas>
+            </div>
+        {% endif %}
+
+        <div class="back_link">
+            <a href="{{ url_for('admin.admin_dashboard') if role == 'admin' else url_for('user.user_dashboard') }}">← Back to Dashboard</a>
+        </div>
+
+    </div>
+
+    <script>
+        {% if role == 'admin' %}
+        new Chart(document.getElementById('reservationsChart'), {
+            type: 'bar',
+            data: {
+                labels: {{ reservations_by_day_labels|tojson|safe }},
+                datasets: [{
+                    label: 'Reservations',
+                    data: {{ reservations_by_day_counts|tojson|safe }},
+                    backgroundColor: '#3498db'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        new Chart(document.getElementById('topLotsChart'), {
+            type: 'pie',
+            data: {
+                labels: {{ top_lots_labels|tojson|safe }},
+                datasets: [{
+                    label: 'Usage Count',
+                    data: {{ top_lots_counts|tojson|safe }},
+                    backgroundColor: ['#f39c12', '#1abc9c', '#9b59b6', '#e74c3c', '#2ecc71']
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+
+        {% else %}
+        new Chart(document.getElementById('userHistoryChart'), {
+            type: 'bar',
+            data: {
+                labels: {{ user_history_dates|tojson|safe }},
+                datasets: [{
+                    label: 'Reservations per Day',
+                    data: {{ user_history_counts|tojson|safe }},
+                    backgroundColor: '#8e44ad'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        new Chart(document.getElementById('durationChart'), {
+            type: 'line',
+            data: {
+                labels: {{ user_duration_labels|tojson|safe }},
+                datasets: [{
+                    label: 'Duration (Hours)',
+                    data: {{ user_duration_hours|tojson|safe }},
+                    borderColor: '#27ae60',
+                    backgroundColor: 'rgba(39,174,96,0.2)',
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+        {% endif %}
+    </script>
+</body>
+</html>

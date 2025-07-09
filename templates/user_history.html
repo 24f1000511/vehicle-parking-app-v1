@@ -11,13 +11,13 @@
         <div class="navbar-center">
             <a class="nav_link" href="{{ url_for('user.user_dashboard') }}">Home</a>
             <a class="nav_link" href="{{ url_for('user.search') }}">Search</a>
-            <a class="nav_link" href="#">Stats</a>
+            <a class="nav_link" href="{{ url_for('auth.parking_stats') }}">Stats</a>
             <a class="nav_link" href="{{ url_for('auth.profile') }}">Profile</a>
         </div>
         <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
     </div>
 
-    <div class="history_container">
+    <div>
         <h2>{{ user.name }}'s Reservation History</h2>
 
         <table class="history_table">
@@ -32,7 +32,7 @@
             {% for r in history %}
             <tr>
                 <td>{{ r.id }}</td>
-                <td>Spot {{ spot.spot_number }}</td>
+                <td>Spot {{ r.spot.spot_number }}</td>
                 <td>{{ r.spot.lot.prime_location_name }}</td>
                 <td>{{ r.spot.floor }}</td>
                 <td>{{ r.parking_time.strftime('%Y-%m-%d %H:%M') }}</td>

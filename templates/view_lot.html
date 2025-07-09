@@ -9,8 +9,10 @@
     <div class="navbar">
         <div class="logo_box">Parking App</div>
         <div class="navbar-center">
-            <a class="nav_link" href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
-            <a class="nav_link" href="{{ url_for('admin.user_list') }}">Users</a>
+            <a class="nav_link" href="{{ url_for('user.user_dashboard') }}">Dashboard</a>
+            <a class="nav_link" href="{{ url_for('user.search') }}">Search</a>
+            <a class="nav_link" href="{{ url_for('auth.parking_stats') }}">Stats</a>
+            <a class="nav_link" href="{{ url_for('auth.profile') }}">Profile</a>
         </div>
         <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
     </div>

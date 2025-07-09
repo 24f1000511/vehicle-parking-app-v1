@@ -11,3 +11,4 @@ Milestone 5 completed with reservation history and summary
 
 Additional
 Milestone completed to add search functionalities.
+Milestone completed to add charts and statistics
