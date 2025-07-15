@@ -1,4 +1,4 @@
-rom flask import Flask, redirect, session, render_template, flash
+from flask import Flask, redirect, session, render_template, flash
 from models.User import db, User
 from models.ParkingLot import ParkingLot
 from controllers.auth import auth_frame

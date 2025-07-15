@@ -59,7 +59,6 @@ body {
     border: 1px solid #dc3545;
     background-color: white;
     transition: background-color 0.2s, color 0.2s;
-    white-space: nowrap;
 }
 
 .logout_link:hover {
@@ -122,7 +121,7 @@ button {
     border-radius: 5px;
     font-size: 1.1em;
     cursor: pointer;
-    transition: background-color 0.3s ease;
+    transition: background-color 0.25s ease;
     margin-top: 20px;
 }
 
@@ -143,9 +142,14 @@ button:hover {
     text-decoration: underline;
 }
 
+.back_top {
+    text-align: center;
+    margin-top: 40px;
+}
+
 .flash_message {
     background-color: #d4edda;
-    color: #155724;
+    color: #151957;
     padding: 12px;
     border-radius: 5px;
     margin: 20px auto;
@@ -156,8 +160,8 @@ button:hover {
 
 .grid_parking {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
     margin-top: 30px;
     padding: 0 10px;
 }
@@ -243,24 +247,6 @@ form.inline-form {
     overflow: hidden;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
-.top_controls {
-    text-align: right;
-    margin: 20px;
-}
-
-.top_controls a {
-    display: inline-block;
-    padding: 10px 16px;
-    background-color: #5cc9e6;
-    color: #2069c8;
-    border-radius: 6px;
-    font-weight: bold;
-    transition: background-color 0.2s ease;
-}
-
-.top_controls a:hover {
-    background-color: #0056b3;
-}
 
 .user_table th,
 .user_table td,
@@ -294,40 +280,25 @@ form.inline-form {
     text-decoration: underline;
 }
 
-.history_container {
-    max-width: 900px;
-    margin: 50px auto;
-    padding: 30px;
-    background-color: #ffffff;
-    border-radius: 10px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+.top_controls {
+    text-align: right;
+    margin: 20px;
 }
 
-@media (max-width: 992px) {
-    .grid_parking {
-        grid-template-columns: repeat(2, 1fr);
-    }
+.top_controls a {
+    display: inline-block;
+    padding: 10px 16px;
+    background-color: #5cc9e6;
+    color: #2069c8;
+    border-radius: 6px;
+    font-weight: bold;
+    transition: background-color 0.2s ease;
 }
 
-@media (max-width: 600px) {
-    .grid_parking {
-        grid-template-columns: 1fr;
-    }
-
-    .navbar-center {
-        flex-wrap: wrap;
-        gap: 20px;
-    }
-
-    .nav_link {
-        font-size: 1em;
-    }
-
-    .logout_link {
-        font-size: 0.9em;
-        padding: 6px 10px;
-    }
+.top_controls a:hover {
+    background-color: #0056b3;
 }
+
 .search_wrapper {
     display: flex;
     justify-content: center;
@@ -384,6 +355,7 @@ form.inline-form {
     padding: 12px;
     border-bottom: 1px solid #ccc;
 }
+
 .profile_box {
     flex: 1;
     background-color: #e6f2ff;
@@ -401,24 +373,45 @@ form.inline-form {
     font-size: 16px;
 }
 
-.history_table {
-    width: 100%;
-    border-collapse: collapse;
+.grid_parking.lot_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    justify-items: center;
+    padding: 0 10px;
+}
+
+.grid_parking:not(.lot_grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
     margin-top: 30px;
+    padding: 0 10px;
 }
 
-.history_table th, .history_table td {
-    padding: 10px;
-    border: 1px solid #ccc;
-    text-align: center;
+
+@media (max-width: 992px) {
+    .grid_parking {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
-.history_table th {
-    background-color: #f2f2f2;
-    color: black
-}
+@media (max-width: 600px) {
+    .grid_parking {
+        grid-template-columns: 1fr;
+    }
 
-.back_top {
-    text-align: center;
-    margin-top: 40px;
+    .navbar-center {
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .nav_link {
+        font-size: 1em;
+    }
+
+    .logout_link {
+        font-size: 0.9em;
+        padding: 6px 10px;
+    }
 }

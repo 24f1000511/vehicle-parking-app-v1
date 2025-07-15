@@ -22,9 +22,32 @@ def login_required(f):
 def user_dashboard():
     lots = ParkingLot.query.all()
     active = Reservation.query.filter_by(user_id=session['user_id'], release_time=None).first()
+
     for lot in lots:
         lot.available_spots = sum(1 for spot in lot.spots if spot.status == 'A')
-    return render_template('user_dashboard.html', lots=lots, active=active)
+
+    current_cost = 0
+    if active:
+        now = datetime.now()
+        duration_hours = (now - active.parking_time).total_seconds() / 3600
+        lot = ParkingLot.query.get(active.spot.lot_id)
+
+        if lot.premium:
+            chargeable_hours = min(duration_hours, 24)
+            current_cost = round(chargeable_hours * active.cost_per_hour, 2)
+        else:
+            if duration_hours <= 8:
+                current_cost = round(duration_hours * active.cost_per_hour, 2)
+            else:
+                base_cost = 8 * active.cost_per_hour
+                extra_hours = duration_hours - 8
+                extra_days = int(extra_hours // 24)
+                if extra_hours % 24 > 0:
+                    extra_days += 1
+                current_cost = round(base_cost + extra_days * 100, 2)
+
+    return render_template('user_dashboard.html', lots=lots, active=active, current_cost=current_cost)
+
 
 @user_frame.route('/lot/<int:lot_id>')
 @login_required
@@ -117,28 +140,36 @@ def release_spot(reservation_id):
 
     fine = 0
     warning_msg = ""
+    
+    
     if lot and lot.premium:
         chargeable_hours = min(duration_hours, 24)
-        reservation.total_cost = round(chargeable_hours * reservation.cost_per_hour, 2)
+        late_hours = duration_hours - 36
+
+        if late_hours > 0:
+            fine_days = int(late_hours // 24)
+            if late_hours % 24 > 0:
+                fine_days += 1
+            fine = fine_days * 500
+            warning_msg = (
+                f" Your reservation exceeded the 36-hour limit. "
+                f"A fine of ₹{fine} has been applied. Please release your spot within 24 hours "
+                f"to avoid a ₹500 fine per day."
+            )
+
+        reservation.total_cost = round(chargeable_hours * reservation.cost_per_hour + fine, 2)
+
     else:
-        if duration_hours <= 24:
+        if duration_hours <= 8:
             reservation.total_cost = round(duration_hours * reservation.cost_per_hour, 2)
         else:
-            base_cost = 24 * reservation.cost_per_hour
-            extra_hours = duration_hours - 24
+            base_cost = 8 * reservation.cost_per_hour
+            extra_hours = duration_hours - 8
             extra_days = int(extra_hours // 24)
             if extra_hours % 24 > 0:
                 extra_days += 1
-
-            late_hours = duration_hours - 36
-            if late_hours > 0:
-                fine_days = int(late_hours // 24)
-                if late_hours % 24 > 0:
-                    fine_days += 1
-                fine = fine_days * 500
-                warning_msg = f" Your reservation exceeded the 36-hour limit. A fine of ₹{fine} has been applied. Please release your spot within 24 hours to avoid a ₹500 fine per day."
-
-            reservation.total_cost = round(base_cost + fine, 2)
+            extra_charge = extra_days * 100
+            reservation.total_cost = round(base_cost + extra_charge, 2)
 
     if spot:
         spot.status = 'A'

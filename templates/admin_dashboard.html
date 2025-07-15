@@ -5,7 +5,6 @@
     <title>Admin Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
-
 </head>
 <body>
 
@@ -17,7 +16,6 @@
             <a class="nav_link" href="{{ url_for('admin.search') }}">Search</a>
             <a class="nav_link" href="{{ url_for('auth.parking_stats') }}">Stats</a>
             <a class="nav_link" href="{{ url_for('auth.profile') }}">Profile</a>
-
         </div>
         <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
     </div>
@@ -35,42 +33,32 @@
 
         <div class="top_controls">
             <a href="{{ url_for('admin.add_parking_lot') }}">+ Add New Parking Lot</a>
-            <a href="{{ url_for('admin.all_reservations') }}"> View All Reservations</a>
-
+            <a href="{{ url_for('admin.all_reservations') }}">View All Reservations</a>
         </div>
 
         <h2>Parking Lots</h2>
-        <div class="grid_parking">
+        <div class="grid_parking" style="display: flex; flex-wrap: wrap; padding: 0 10px; box-sizing: border-box;">
             {% for lot in lots %}
-                <div class="lot_card" style="
-                    font-family: 'Roboto', sans-serif;
-                    background-color: #5ac9ea;
-                    padding: 20px;
-                    border-radius: 14px;
-                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-                    margin: 16px;
-                    text-align: center;
-                ">
-                    <div style="font-size: 1.3em; font-weight: 600; margin-bottom: 6px;">
+            <div class="lot_card" style="box-sizing: border-box; flex: 0 0 calc(33.33% - 20px); margin-bottom: 20px;">
+
+                    <div style="font-size: 1.3em; font-weight: 600;">
                         {{ lot.prime_location_name }}
                     </div>
-                    <div style="font-size: 1em; margin-bottom: 6px;">
+                    <div style="font-size: 1em;">
                         {{ lot.address }}, PIN: {{ lot.pin_code }}
                     </div>
-                    <div style="font-size: 1.2em; font-weight: 500; color: #003366; margin-bottom: 6px;">
+                    <div style="font-size: 1.2em; font-weight: 500;">
                         ₹{{ lot.price }}
                     </div>
-                    <div style="font-size: 0.95em; color: #222; margin-bottom: 12px;">
+                    <div style="font-size: 0.95em;">
                         {{ lot.max_spots }} spots | {{ lot.num_floors }} floors
                     </div>
-                    <div class="lot_actions" style="margin-top: 10px;">
+                    <div class="lot_actions">
                         <a href="{{ url_for('admin.view_spots', lot_id=lot.id) }}" style="color: white; text-decoration: underline; margin: 0 8px;">View</a> |
                         <a href="{{ url_for('admin.edit_lot', lot_id=lot.id) }}" style="color: white; text-decoration: underline; margin: 0 8px;">Edit</a>
                         <form class="inline-form" action="{{ url_for('admin.delete_lot', lot_id=lot.id) }}" method="POST"
-                            onsubmit="return confirm('Delete this lot?')" style="margin-top: 10px;">
-                            <button type="submit" style="color: red; background: none; border: none; font-weight: bold; cursor: pointer;">
-                                Delete
-                            </button>
+                            onsubmit="return confirm('Delete this lot?')">
+                            <button type="submit">Delete</button>
                         </form>
                     </div>
                 </div>
