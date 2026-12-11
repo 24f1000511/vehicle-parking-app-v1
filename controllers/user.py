@@ -75,8 +75,9 @@ def user_dashboard():
     current_cost = 0
     if active:
         elapsed = (datetime.now() - active.parking_time).total_seconds()
+        lot = active.spot.lot if active.spot else None
         current_cost = parking_charge(
-            elapsed, active.cost_per_hour, premium=active.spot.lot.premium
+            elapsed, active.cost_per_hour, premium=bool(lot and lot.premium)
         ).total
 
     return render_template(
@@ -162,8 +163,9 @@ def release_spot(reservation_id):
     duration_seconds = (reservation.release_time - reservation.parking_time).total_seconds()
     duration_hours = max(0, duration_seconds / 3600)
     spot = db.session.get(ParkingSpot, reservation.spot_id)
+    lot = spot.lot if spot else None
     charge = parking_charge(
-        duration_seconds, reservation.cost_per_hour, premium=bool(spot and spot.lot.premium)
+        duration_seconds, reservation.cost_per_hour, premium=bool(lot and lot.premium)
     )
     reservation.total_cost = charge.total
 
@@ -213,6 +215,16 @@ def parking_history():
         'parking_history.html', history=query.all(),
         selected_range=range_filter, selected_status=status,
     )
+
+
+@user_frame.get('/receipt/<int:reservation_id>')
+@login_required
+def receipt(reservation_id):
+    reservation = Reservation.query.filter_by(
+        id=reservation_id, user_id=session['user_id']
+    ).filter(Reservation.release_time.is_not(None)).first_or_404()
+    duration = max(0, (reservation.release_time - reservation.parking_time).total_seconds() / 3600)
+    return render_template('receipt.html', reservation=reservation, duration_hours=duration)
 
 
 @user_frame.get('/search')
