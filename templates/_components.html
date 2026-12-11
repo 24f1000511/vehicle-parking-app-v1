@@ -1,5 +1,5 @@
 {% macro csrf_field() %}
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 {% endmacro %}
 
 {% macro nav_link(endpoint, label, active_page) %}
@@ -52,7 +52,7 @@
     {% endif %}
 {% endmacro %}
 
-{% macro field(id, label, value='', type='text', hint='', autocomplete='', inputmode='', maxlength='', min='', step='', required=true) %}
+{% macro field(id, label, value='', type='text', hint='', autocomplete='', inputmode='', maxlength='', min='', step='', required=true, minlength='') %}
     <div class="field">
         <label for="{{ id }}">{{ label }}</label>
         {% if hint %}<small id="{{ id }}-hint">{{ hint }}</small>{% endif %}
@@ -61,6 +61,7 @@
             {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
             {% if inputmode %}inputmode="{{ inputmode }}"{% endif %}
             {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+            {% if minlength %}minlength="{{ minlength }}"{% endif %}
             {% if min != '' %}min="{{ min }}"{% endif %}
             {% if step %}step="{{ step }}"{% endif %}
             {% if hint %}aria-describedby="{{ id }}-hint"{% endif %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_components.html" import empty_state, lot_type with context %}
+{% from "_components.html" import empty_state with context %}
 
 {% block title %}Search · Parking App{% endblock %}
 
@@ -7,13 +7,13 @@
     <header class="page-header">
         <div>
             <h1>Search</h1>
-            <p>Find a user, vehicle registration, or parking location.</p>
+            <p>Search by driver name, username, vehicle registration, location, address, or PIN code.</p>
         </div>
     </header>
 
     <form class="panel filter-form search-form" method="get" action="{{ url_for('admin.search') }}" role="search">
         <div class="field field-grow">
-            <label for="q">Name, registration, or location</label>
+            <label for="q">Search terms</label>
             <input type="search" name="q" id="q" value="{{ query or '' }}" maxlength="100" required>
         </div>
         <button class="button" type="submit">Search</button>

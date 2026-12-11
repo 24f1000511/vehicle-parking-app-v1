@@ -11,9 +11,9 @@
 
     <form class="form-stack auth-form" method="post" action="{{ url_for('auth.register') }}">
         {{ csrf_field() }}
-        {{ field('name', 'Full name', value=request.form.get('name', ''), autocomplete='name') }}
-        {{ field('username', 'Username', value=request.form.get('username', ''), autocomplete='username') }}
-        {{ field('password', 'Password', type='password', autocomplete='new-password') }}
+        {{ field('name', 'Full name', value=request.form.get('name', ''), autocomplete='name', maxlength='100') }}
+        {{ field('username', 'Username', value=request.form.get('username', ''), autocomplete='username', minlength='3', maxlength='80') }}
+        {{ field('password', 'Password', type='password', autocomplete='new-password', minlength='8', maxlength='128', hint='Use 8–128 characters.') }}
         <button type="submit" class="button">Create account</button>
     </form>
 

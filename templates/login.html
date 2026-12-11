@@ -11,8 +11,8 @@
 
     <form class="form-stack auth-form" method="post" action="{{ url_for('auth.login') }}">
         {{ csrf_field() }}
-        {{ field('username', 'Username', value=request.form.get('username', ''), autocomplete='username') }}
-        {{ field('password', 'Password', type='password', autocomplete='current-password') }}
+        {{ field('username', 'Username', value=request.form.get('username', ''), autocomplete='username', maxlength='80') }}
+        {{ field('password', 'Password', type='password', autocomplete='current-password', maxlength='128') }}
         <button type="submit" class="button">Sign in</button>
     </form>
 
