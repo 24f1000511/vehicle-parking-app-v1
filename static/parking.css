@@ -1158,3 +1158,70 @@ img {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
+
+
+.booking-pricing {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: .88rem;
+}
+
+.booking-pricing summary {
+    width: fit-content;
+    color: var(--teal-deep);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.booking-pricing p {
+    max-width: 40rem;
+    margin-top: .4rem;
+}
+
+.receipt {
+    max-width: 52rem;
+    padding: clamp(1.25rem, 4vw, 2.65rem);
+}
+
+.receipt-details {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    row-gap: 1rem;
+}
+
+.receipt-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    margin: 1.5rem 0 0;
+    padding: .9rem 1rem;
+    border-radius: 9px;
+    color: var(--teal-deep);
+    background: #e4f4ee;
+}
+
+.receipt-total dt {
+    font-weight: 650;
+}
+
+.receipt-total dd {
+    margin: 0;
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 750;
+}
+
+@media print {
+    .receipt-page .site-header, .receipt-page .back-link, .receipt-page .flash-stack {
+        display: none;
+    }
+
+    .receipt-page, .receipt {
+        background: #fff;
+    }
+
+    .receipt {
+        box-shadow: none;
+    }
+}

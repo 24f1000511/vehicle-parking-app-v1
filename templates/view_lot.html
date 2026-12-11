@@ -27,9 +27,13 @@
             <form class="filter-form" id="parking-booking" method="post" action="{{ url_for('user.reserve_first', lot_id=lot.id) }}">
                 {{ csrf_field() }}
                 {{ field('vehicle_number', 'Vehicle registration', maxlength='20') }}
-                {{ field('mobile_number', 'Mobile number', type='tel', autocomplete='tel', maxlength='15') }}
+                {{ field('mobile_number', 'Mobile number', type='tel', autocomplete='tel') }}
                 <button class="button" type="submit">Reserve first available</button>
             </form>
+            <details class="booking-pricing">
+                <summary>Parking charges</summary>
+                <p>There is a one-hour minimum. {% if lot.premium %}Hourly charges are capped at 24 hours. After 36 hours, a ₹500 late fee applies per additional 24 hours or part thereof.{% else %}After the first eight hours, each additional 24 hours or part thereof costs ₹100.{% endif %}</p>
+            </details>
         </section>
     {% elif active %}
         <div class="panel booking-panel">
@@ -39,7 +43,7 @@
         </div>
     {% elif spots %}
         <div class="panel booking-panel">
-            <h2>This lot is full</h2>
+            <h2>No spots are available</h2>
             <p class="muted">Check other lots for available parking.</p>
             <a class="button button-secondary" href="{{ url_for('user.user_dashboard', available='1') }}">Find available parking</a>
         </div>

@@ -14,17 +14,19 @@
     </section>
 
     {% if active %}
+        {% set current_spot = active.spot %}
+        {% set current_lot = current_spot.lot if current_spot else none %}
         <section class="panel active-reservation section" aria-labelledby="active-title">
             <div class="section-header">
                 <div>
                     <h2 id="active-title">Current reservation</h2>
-                    <p>{{ active.spot.lot.prime_location_name }}</p>
+                    <p>{{ current_lot.prime_location_name if current_lot else 'Location unavailable' }}</p>
                 </div>
                 {{ reservation_badge(active.release_time) }}
             </div>
             <div class="active-reservation-body">
                 <dl class="data-pairs">
-                    <div><dt>Spot</dt><dd>{{ active.spot.spot_number }} · Floor {{ active.spot.floor }}</dd></div>
+                    <div><dt>Spot</dt><dd>{% if current_spot %}{{ current_spot.spot_number }} · Floor {{ current_spot.floor }}{% else %}—{% endif %}</dd></div>
                     <div><dt>Vehicle</dt><dd>{{ active.vehicle_number }}</dd></div>
                     <div><dt>Started</dt><dd>{{ date_time(active.parking_time) }}</dd></div>
                     <div><dt>Estimated cost</dt><dd>₹{{ '%.2f'|format(current_cost) }}</dd></div>
@@ -46,7 +48,7 @@
         <form class="panel filter-form dashboard-filters" method="get" action="{{ url_for('user.user_dashboard') }}">
             <div class="field field-grow">
                 <label for="q">Location</label>
-                <input type="search" name="q" id="q" value="{{ q }}" placeholder="Search by location">
+                <input type="search" name="q" id="q" value="{{ q }}" maxlength="100" placeholder="Search by location">
             </div>
             <div class="field">
                 <label for="kind">Lot type</label>
