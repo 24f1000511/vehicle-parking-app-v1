@@ -4,7 +4,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 
 from sqlalchemy import func, or_
 
-from controllers.reservations import filtered_reservations
+from controllers.reservations import filtered_reservations, reservation_export
 from controllers.transactions import begin_parking_write
 from models.ParkingLot import ParkingLot
 from models.ParkingSpot import ParkingSpot
@@ -215,6 +215,13 @@ def parking_history():
         'parking_history.html', history=query.all(),
         selected_range=range_filter, selected_status=status,
     )
+
+
+@user_frame.get('/parking_history.csv')
+@login_required
+def export_history():
+    _, _, query = _history_selection()
+    return reservation_export(query, 'parking-history.csv')
 
 
 @user_frame.get('/receipt/<int:reservation_id>')
