@@ -4,12 +4,13 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 
 from sqlalchemy import func, or_
 
+from controllers.reservations import filtered_reservations
 from controllers.transactions import begin_parking_write
 from models.ParkingLot import ParkingLot
 from models.ParkingSpot import ParkingSpot
 from models.Reservation import Reservation
 from models import db
-from datetime import datetime, timedelta
+from datetime import datetime
 from functools import wraps
 from parking_rules import parking_charge
 
@@ -188,26 +189,31 @@ def release_spot(reservation_id):
     flash(full_message, 'success')
     return redirect(url_for('user.parking_history'))
 
-@user_frame.route('/parking_history')
+HISTORY_WINDOWS = {'all': None, '7d': 7, '30d': 30}
+
+
+def _history_selection():
+    range_filter = request.args.get('range', 'all')
+    if range_filter not in HISTORY_WINDOWS:
+        range_filter = 'all'
+    status = request.args.get('status', 'all')
+    if status not in ('all', 'active', 'completed'):
+        status = 'all'
+    query = Reservation.query.filter_by(user_id=session['user_id'])
+    return range_filter, status, filtered_reservations(
+        query, days=HISTORY_WINDOWS[range_filter], status=status
+    )
+
+
+@user_frame.get('/parking_history')
 @login_required
 def parking_history():
-    user_id = session['user_id']
-    range_filter = request.args.get('range', 'all')
-    now = datetime.now()
+    range_filter, status, query = _history_selection()
+    return render_template(
+        'parking_history.html', history=query.all(),
+        selected_range=range_filter, selected_status=status,
+    )
 
-    if range_filter == '7d':
-        start_date = now - timedelta(days=7)
-    elif range_filter == '30d':
-        start_date = now - timedelta(days=30)
-    else:
-        start_date = None
-
-    query = Reservation.query.filter_by(user_id=user_id)
-    if start_date:
-        query = query.filter(Reservation.parking_time >= start_date)
-
-    history = query.order_by(Reservation.parking_time.desc()).all()
-    return render_template('parking_history.html', history=history, selected_range=range_filter)
 
 @user_frame.get('/search')
 @login_required
