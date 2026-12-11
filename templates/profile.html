@@ -29,7 +29,7 @@
             <h2 id="profile-password">Change password</h2>
             <form class="form-stack" method="post" action="{{ url_for('auth.change_password') }}">
                 {{ csrf_field() }}
-                {{ field('current_password', 'Current password', type='password', autocomplete='current-password', maxlength='128') }}
+                {{ field('current_password', 'Current password', type='password', autocomplete='current-password') }}
                 {{ field('password', 'New password', type='password', autocomplete='new-password', minlength='8', maxlength='128', hint='Use 8–128 characters.') }}
                 {{ field('confirm_password', 'Confirm new password', type='password', autocomplete='new-password', minlength='8', maxlength='128') }}
                 <div class="button-row"><button class="button" type="submit">Update password</button></div>
