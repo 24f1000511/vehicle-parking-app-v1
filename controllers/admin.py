@@ -6,7 +6,7 @@ from models.Reservation import Reservation
 from datetime import datetime, timedelta
 from functools import wraps
 
-from sqlalchemy import func
+from sqlalchemy import func, or_
 
 from controllers.transactions import begin_parking_write
 from lot_rules import desired_floors, parse_lot_details, plan_existing_spots
@@ -201,14 +201,21 @@ def user_history(user_id):
 @admin_frame.route('/search')
 @admin_required
 def search():
-    query = request.args.get('q', '').strip().lower()
-    users = User.query.filter(User.name.ilike(f"%{query}%")).all()
-    reservations = Reservation.query.filter(Reservation.vehicle_number.ilike(f"%{query}%")).all()
-    users_from_vehicles = {r.user for r in reservations if r.user}
+    query = request.args.get('q', '').strip()[:100]
+    users, lots = [], []
+    if query:
+        users = User.query.filter(or_(
+            User.name.icontains(query, autoescape=True),
+            User.username.icontains(query, autoescape=True),
+            User.reservations.any(Reservation.vehicle_number.icontains(query, autoescape=True)),
+        )).order_by(func.lower(User.name), User.id).all()
+        lots = ParkingLot.query.filter(or_(
+            ParkingLot.prime_location_name.icontains(query, autoescape=True),
+            ParkingLot.pin_code.icontains(query, autoescape=True),
+            ParkingLot.address.icontains(query, autoescape=True),
+        )).order_by(func.lower(ParkingLot.prime_location_name), ParkingLot.id).all()
+    return render_template('admin_search.html', query=query, users=users, lots=lots)
 
-    combined_users = list(set(users + list(users_from_vehicles)))
-    lots = ParkingLot.query.filter(ParkingLot.prime_location_name.ilike(f"%{query}%")).all()
-    return render_template('admin_search.html', query=query, users=combined_users, lots=lots)
 
 @admin_frame.route('/reservations')
 @admin_required
