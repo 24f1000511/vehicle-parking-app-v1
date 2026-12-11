@@ -856,3 +856,70 @@ img {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+
+.booking-rate {
+    flex: none;
+}
+
+.booking-rate .lot-price {
+    margin-bottom: .35rem;
+}
+
+.page-header .badge + h1 {
+    margin-top: .6rem;
+}
+
+.booking-panel {
+    border-left: 4px solid var(--teal);
+}
+
+.booking-panel .filter-form {
+    margin-top: 1rem;
+}
+
+.booking-panel .filter-form > .field {
+    flex: 1 1 10rem;
+    max-width: 20rem;
+}
+
+.spot-floor + .spot-floor {
+    margin-top: 1.25rem;
+}
+
+.spot-floor > h3 {
+    color: var(--muted);
+    font-size: .94rem;
+    letter-spacing: 0;
+}
+
+.spot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+    gap: .65rem;
+}
+
+.spot-card {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    min-width: 0;
+    gap: .6rem;
+    padding: .85rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--ink);
+    background: var(--surface);
+}
+
+.spot-card .button {
+    width: 100%;
+    font-size: .85rem;
+}
+
+.spot-number {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 750;
+    letter-spacing: -.025em;
+}
