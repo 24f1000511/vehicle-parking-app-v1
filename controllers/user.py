@@ -5,6 +5,7 @@ from models.Reservation import Reservation
 from models.User import db, User
 from datetime import datetime, timedelta
 from functools import wraps
+from parking_rules import parking_charge
 
 user_frame = Blueprint('user', __name__, url_prefix='/user')
 
@@ -28,23 +29,10 @@ def user_dashboard():
 
     current_cost = 0
     if active:
-        now = datetime.now()
-        duration_hours = (now - active.parking_time).total_seconds() / 3600
-        lot = ParkingLot.query.get(active.spot.lot_id)
-
-        if lot.premium:
-            chargeable_hours = min(duration_hours, 24)
-            current_cost = round(chargeable_hours * active.cost_per_hour, 2)
-        else:
-            if duration_hours <= 8:
-                current_cost = round(duration_hours * active.cost_per_hour, 2)
-            else:
-                base_cost = 8 * active.cost_per_hour
-                extra_hours = duration_hours - 8
-                extra_days = int(extra_hours // 24)
-                if extra_hours % 24 > 0:
-                    extra_days += 1
-                current_cost = round(base_cost + extra_days * 100, 2)
+        elapsed = (datetime.now() - active.parking_time).total_seconds()
+        current_cost = parking_charge(
+            elapsed, active.cost_per_hour, premium=active.spot.lot.premium
+        ).total
 
     return render_template('user_dashboard.html', lots=lots, active=active, current_cost=current_cost)
 
@@ -130,46 +118,12 @@ def release_spot(reservation_id):
 
     reservation.release_time = datetime.now()
     duration_seconds = (reservation.release_time - reservation.parking_time).total_seconds()
-    duration_hours = round(duration_seconds / 3600, 2)
-
-    if duration_hours < 1:
-        duration_hours = 1
-
-    spot = ParkingSpot.query.get(reservation.spot_id)
-    lot = ParkingLot.query.get(spot.lot_id) if spot else None
-
-    fine = 0
-    warning_msg = ""
-    
-    
-    if lot and lot.premium:
-        chargeable_hours = min(duration_hours, 24)
-        late_hours = duration_hours - 36
-
-        if late_hours > 0:
-            fine_days = int(late_hours // 24)
-            if late_hours % 24 > 0:
-                fine_days += 1
-            fine = fine_days * 500
-            warning_msg = (
-                f" Your reservation exceeded the 36-hour limit. "
-                f"A fine of ₹{fine} has been applied. Please release your spot within 24 hours "
-                f"to avoid a ₹500 fine per day."
-            )
-
-        reservation.total_cost = round(chargeable_hours * reservation.cost_per_hour + fine, 2)
-
-    else:
-        if duration_hours <= 8:
-            reservation.total_cost = round(duration_hours * reservation.cost_per_hour, 2)
-        else:
-            base_cost = 8 * reservation.cost_per_hour
-            extra_hours = duration_hours - 8
-            extra_days = int(extra_hours // 24)
-            if extra_hours % 24 > 0:
-                extra_days += 1
-            extra_charge = extra_days * 100
-            reservation.total_cost = round(base_cost + extra_charge, 2)
+    duration_hours = max(0, duration_seconds / 3600)
+    spot = db.session.get(ParkingSpot, reservation.spot_id)
+    charge = parking_charge(
+        duration_seconds, reservation.cost_per_hour, premium=bool(spot and spot.lot.premium)
+    )
+    reservation.total_cost = charge.total
 
     if spot:
         spot.status = 'A'
@@ -187,8 +141,8 @@ def release_spot(reservation_id):
         f"Total Cost: ₹{reservation.total_cost:.2f}"
     )
 
-    if warning_msg:
-        full_message += f"\n\n{warning_msg}"
+    if charge.fine:
+        full_message += f"\nLate fee: ₹{charge.fine:.2f} after 36 hours."
 
     flash(full_message)
     return redirect(url_for('user.parking_history'))
