@@ -1,0 +1,53 @@
+{% from "_components.html" import date_time, reservation_badge with context %}
+
+{% macro reservation_table(records, label, receipts=false) %}
+    <div class="table-panel">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="{{ label }}">
+            <table class="record-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Location</th>
+                        <th scope="col">Vehicle</th>
+                        <th scope="col">Started</th>
+                        <th scope="col">Released</th>
+                        <th scope="col">Total</th>
+                        {% if receipts %}<th scope="col">Receipt</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in records %}
+                        {% set spot = reservation.spot %}
+                        {% set lot = spot.lot if spot else none %}
+                        <tr>
+                            <th scope="row">
+                                {{ lot.prime_location_name if lot else 'Location unavailable' }}
+                                <small>
+                                    {% if spot %}Spot {{ spot.spot_number }} · Floor {{ spot.floor }} · {% endif %}#{{ reservation.id }}
+                                </small>
+                            </th>
+                            <td>{{ reservation.vehicle_number or '—' }}</td>
+                            <td>{{ date_time(reservation.parking_time) }}</td>
+                            <td>
+                                {% if reservation.release_time %}
+                                    {{ date_time(reservation.release_time) }}
+                                {% else %}
+                                    {{ reservation_badge(reservation.release_time) }}
+                                {% endif %}
+                            </td>
+                            <td class="table-number">{{ '₹%.2f'|format(reservation.total_cost) if reservation.release_time and reservation.total_cost is not none else '—' }}</td>
+                            {% if receipts %}
+                                <td>
+                                    {% if reservation.release_time %}
+                                        <a href="{{ url_for('user.receipt', reservation_id=reservation.id) }}" aria-label="View receipt for reservation {{ reservation.id }}">View receipt</a>
+                                    {% else %}
+                                        <span class="muted">—</span>
+                                    {% endif %}
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endmacro %}

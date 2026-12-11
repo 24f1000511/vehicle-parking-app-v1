@@ -1,69 +1,55 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Reservation History</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-</head>
-<body>
-    <div class="navbar">
-        <div class="logo_box">Parking App</div>
-        <div class="navbar-center">
-            <a class="nav_link" href="{{ url_for('user.user_dashboard') }}">Dashboard</a>
-            <a class="nav_link" href="{{ url_for('user.search') }}">Search</a>
-            <a class="nav_link" href="{{ url_for('auth.parking_stats') }}">Stats</a>
-            <a class="nav_link" href="{{ url_for('auth.profile') }}">Profile</a>
+{% extends "base.html" %}
+{% from "_components.html" import empty_state with context %}
+{% from "_records.html" import reservation_table with context %}
+{% set selected_status = selected_status|default('all') %}
 
+{% block title %}Parking history · Parking App{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <div>
+            <h1>Parking history</h1>
+            <p>Review past parking sessions and see receipts for completed reservations.</p>
         </div>
-        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
-    </div>
+        <a class="button button-secondary" href="{{ url_for('user.export_history', range=selected_range, status=selected_status) }}">Download CSV</a>
+    </header>
 
-    <div class="history_container">
-        <h2>Your Reservation History</h2>
-
-        <form method="get" style="text-align:center; margin-bottom: 20px;">
-            <label for="range">Filter by date:</label>
-            <select name="range" onchange="this.form.submit()">
-                <option value="all" {% if selected_range == 'all' %}selected{% endif %}>All Time</option>
-                <option value="7d" {% if selected_range == '7d' %}selected{% endif %}>Last 7 Days</option>
-                <option value="30d" {% if selected_range == '30d' %}selected{% endif %}>Last 30 Days</option>
+    <form class="panel filter-form" method="get" action="{{ url_for('user.parking_history') }}">
+        <div class="field">
+            <label for="range">Date range</label>
+            <select name="range" id="range">
+                <option value="all"{% if selected_range == 'all' %} selected{% endif %}>All time</option>
+                <option value="7d"{% if selected_range == '7d' %} selected{% endif %}>Last 7 days</option>
+                <option value="30d"{% if selected_range == '30d' %} selected{% endif %}>Last 30 days</option>
             </select>
-        </form>
+        </div>
+        <div class="field">
+            <label for="status">Status</label>
+            <select name="status" id="status">
+                <option value="all"{% if selected_status == 'all' %} selected{% endif %}>Any status</option>
+                <option value="active"{% if selected_status == 'active' %} selected{% endif %}>Active</option>
+                <option value="completed"{% if selected_status == 'completed' %} selected{% endif %}>Completed</option>
+            </select>
+        </div>
+        <div class="button-row">
+            <button class="button" type="submit">Apply</button>
+            {% if selected_range != 'all' or selected_status != 'all' %}
+                <a class="button button-secondary" href="{{ url_for('user.parking_history') }}">Clear</a>
+            {% endif %}
+        </div>
+    </form>
 
+    <section class="section" aria-labelledby="history-results">
+        <div class="section-header">
+            <h2 id="history-results">Parking sessions</h2>
+            <p class="result-count">{{ history|length }} {{ 'reservation' if history|length == 1 else 'reservations' }}</p>
+        </div>
         {% if history %}
-        <table class="history_table">
-            <tr>
-                <th>Reservation ID</th>
-                <th>Spot</th>
-                <th>Location</th>
-                <th>Floor</th>
-                <th>Booked At</th>
-                <th>Released At</th>
-                <th>Total Cost</th>
-            </tr>
-            {% for r in history %}
-            <tr>
-                <td>{{ r.id }}</td>
-                <td>Spot {{ r.spot.spot_number }}</td>
-                <td>{{ r.spot.lot.prime_location_name }}</td>
-                <td>{{ r.spot.floor }}</td>
-                <td>{{ r.parking_time.strftime('%Y-%m-%d %H:%M') if r.parking_time else '—' }}</td>
-                <td>
-                    {% if r.release_time %}
-                        {{ r.release_time.strftime('%Y-%m-%d %H:%M') }}
-                    {% else %}
-                        — Ongoing —
-                    {% endif %}
-                </td>
-                <td>₹{{ r.total_cost }}</td>
-            </tr>
-            {% endfor %}
-        </table>
+            {{ reservation_table(history, 'Your parking reservations', receipts=true) }}
+        {% elif selected_range != 'all' or selected_status != 'all' %}
+            {{ empty_state('No matching reservations', 'Change the date range or status to see more reservations.') }}
         {% else %}
-        <p style="text-align:center; font-weight:bold;">No reservations in this time range.</p>
+            {{ empty_state('No parking history yet', 'Your reservations and receipts will appear here.', 'Find parking', url_for('user.user_dashboard')) }}
         {% endif %}
-
-        <a class="back_link" href="{{ url_for('user.user_dashboard') }}">← Back to Dashboard</a>
-    </div>
-</body>
-</html>
+    </section>
+{% endblock %}

@@ -1,81 +1,75 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ lot.name }} - Reserve Spot</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-</head>
-<body>
-    <div class="navbar">
-        <div class="logo_box">Parking App</div>
-        <div class="navbar-center">
-            <a class="nav_link" href="{{ url_for('user.user_dashboard') }}">Dashboard</a>
-            <a class="nav_link" href="{{ url_for('user.search') }}">Search</a>
-            <a class="nav_link" href="{{ url_for('auth.parking_stats') }}">Stats</a>
-            <a class="nav_link" href="{{ url_for('auth.profile') }}">Profile</a>
-        </div>
-        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
-    </div>
+{% extends "base.html" %}
+{% from "_components.html" import csrf_field, empty_state, field, lot_type, status_badge with context %}
+{% set active_page = 'user.user_dashboard' %}
+{% set available_spots = spots|selectattr('status', 'equalto', 'A')|list|length %}
+{% set can_book = available_spots and not active|default(false) %}
 
-    <div class="page_wrapper">
-        {% with messages = get_flashed_messages() %}
-            {% if messages %}
-                <div class="flash_message">
-                    {% for message in messages %}
-                        {{ message }}
+{% block title %}{{ lot.prime_location_name }} · Parking App{% endblock %}
+
+{% block content %}
+    <a class="back-link" href="{{ url_for('user.user_dashboard') }}">← Parking lots</a>
+    <header class="page-header">
+        <div>
+            {{ lot_type(lot.premium) }}
+            <h1>{{ lot.prime_location_name }}</h1>
+            <p>{{ lot.address }} {{ lot.pin_code }}</p>
+        </div>
+        <div class="booking-rate">
+            <p class="lot-price">₹{{ '%.2f'|format(lot.price) }}<small> / hour</small></p>
+            <span class="badge {{ 'badge-available' if available_spots else 'badge-reserved' }}">{{ available_spots }} of {{ spots|length }} free</span>
+        </div>
+    </header>
+
+    {% if can_book %}
+        <section class="panel booking-panel" aria-labelledby="booking-title">
+            <h2 id="booking-title">Reserve a spot</h2>
+            <p class="muted">Enter your vehicle details, then book the first available spot or choose one below.</p>
+            <form class="filter-form" id="parking-booking" method="post" action="{{ url_for('user.reserve_first', lot_id=lot.id) }}">
+                {{ csrf_field() }}
+                {{ field('vehicle_number', 'Vehicle registration', maxlength='20') }}
+                {{ field('mobile_number', 'Mobile number', type='tel', autocomplete='tel') }}
+                <button class="button" type="submit">Reserve first available</button>
+            </form>
+            <details class="booking-pricing">
+                <summary>Parking charges</summary>
+                <p>There is a one-hour minimum. {% if lot.premium %}Hourly charges are capped at 24 hours. After 36 hours, a ₹500 late fee applies per additional 24 hours or part thereof.{% else %}After the first eight hours, each additional 24 hours or part thereof costs ₹100.{% endif %}</p>
+            </details>
+        </section>
+    {% elif active %}
+        <div class="panel booking-panel">
+            <h2>You have an active reservation</h2>
+            <p class="muted">Release your current spot before reserving another.</p>
+            <a class="button button-secondary" href="{{ url_for('user.user_dashboard') }}">View current reservation</a>
+        </div>
+    {% elif spots %}
+        <div class="panel booking-panel">
+            <h2>No spots are available</h2>
+            <p class="muted">Check other lots for available parking.</p>
+            <a class="button button-secondary" href="{{ url_for('user.user_dashboard', available='1') }}">Find available parking</a>
+        </div>
+    {% endif %}
+
+    <section class="section" aria-labelledby="spots-title">
+        <div class="section-header"><h2 id="spots-title">Parking spots</h2></div>
+        {% for floor, floor_spots in spots|groupby('floor') %}
+            <section class="spot-floor" aria-labelledby="floor-{{ floor }}">
+                <h3 id="floor-{{ floor }}">Floor {{ floor }}</h3>
+                <div class="spot-grid">
+                    {% for spot in floor_spots|sort(attribute='spot_number') %}
+                        <article class="spot-card">
+                            {{ status_badge(spot.status) }}
+                            <p class="spot-number">Spot {{ spot.spot_number }}</p>
+                            {% if can_book and spot.status == 'A' %}
+                                <button class="button button-secondary" type="submit" form="parking-booking"
+                                        formaction="{{ url_for('user.reserve_manual', spot_id=spot.id) }}"
+                                        aria-label="Reserve spot {{ spot.spot_number }} on floor {{ floor }}">Reserve</button>
+                            {% endif %}
+                        </article>
                     {% endfor %}
                 </div>
-            {% endif %}
-        {% endwith %}
-
-        <h2>Reserve in {{ lot.name }} ({{ lot.prime_location_name }})</h2>
-
-        <div class="top_controls">
-            <form method="POST" action="{{ url_for('user.reserve_first', lot_id=lot.id) }}">
-                <input type="text" name="vehicle_number" placeholder="Vehicle Number" required style="padding: 8px; margin-right: 10px;">
-                <input type="text" name="mobile_number" placeholder="Mobile Number" required style="padding: 8px; margin-right: 10px;">
-                <button type="submit" style="padding: 8px 16px;">Reserve First Available</button>
-            </form>
-        </div>
-
-        <h2>Available Spots</h2>
-        <div class="grid_parking">
-            {% for spot in spots %}
-                <div class="lot_card">
-                    <div>Spot {{ spot.spot_number }}</div>
-                    <div>Status: 
-                        {% if spot.status == 'A' %}
-                            <span style="color: green;">Available</span>
-                        {% elif spot.status == 'R' %}
-                            <span style="color: red;">Reserved</span>
-                        {% else %}
-                            <span style="color: black;">Unavailable</span>
-                        {% endif %}
-                    </div>
-                    <div>Floor: {{ spot.floor }}</div>
-                    {% if spot.status == 'A' %}
-                        <form method="POST" action="{{ url_for('user.reserve_manual', spot_id=spot.id) }}">
-                            <input type="hidden" name="vehicle_number" value="">
-                            <input type="hidden" name="mobile_number" value="">
-                            <button type="submit" onclick="
-                                event.preventDefault();
-                                const form = this.closest('form');
-                                const mainForm = document.querySelector('.top_controls form');
-                                form.vehicle_number.value = mainForm.vehicle_number.value;
-                                form.mobile_number.value = mainForm.mobile_number.value;
-                                form.submit();
-                            ">Reserve This Spot</button>
-                        </form>
-                    {% else %}
-                        <div style="margin-top: 10px;">Not Available</div>
-                    {% endif %}
-                </div>
-            {% endfor %}
-        </div>
-
-        <div class="back_top">
-            <a href="{{ url_for('user.user_dashboard') }}">← Back to Dashboard</a>
-        </div>
-    </div>
-</body>
-</html>
+            </section>
+        {% else %}
+            {{ empty_state('This lot has no spots yet', 'Try another parking lot.', 'Browse lots', url_for('user.user_dashboard')) }}
+        {% endfor %}
+    </section>
+{% endblock %}

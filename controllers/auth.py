@@ -1,4 +1,9 @@
-from flask import Blueprint, render_template, request, redirect, session, url_for
+from hmac import compare_digest
+
+import click
+from flask import Blueprint, flash, render_template, request, redirect, session, url_for
+from sqlalchemy.exc import IntegrityError
+from werkzeug.security import check_password_hash, generate_password_hash
 from models.User import db, User
 from models.ParkingLot import ParkingLot
 from models.ParkingSpot import ParkingSpot
@@ -9,25 +14,74 @@ from collections import Counter
 
 auth_frame = Blueprint('auth', __name__)
 
+
+def is_hashed(value):
+    return value.startswith(('scrypt:', 'pbkdf2:')) and value.count('$') == 2
+
+
+def password_matches(user, password):
+    stored = user.password
+    if is_hashed(stored):
+        return check_password_hash(stored, password)
+    if user.username.casefold() == 'admin' and stored == 'admin':
+        return False
+    return compare_digest(stored.encode(), password.encode())
+
+
+def valid_password(password):
+    return 8 <= len(password) <= 128 and bool(password.strip())
+
+
+@auth_frame.cli.command('set-admin')
+@click.argument('username')
+@click.option('--name', default='Administrator', show_default=True)
+@click.password_option()
+def set_admin(username, name, password):
+    username, name = username.strip(), name.strip()
+    if not (1 <= len(username) <= 80 and 1 <= len(name) <= 100):
+        raise click.ClickException('Enter a username and name within their field limits.')
+    if not valid_password(password):
+        raise click.ClickException('Use a password with 8–128 characters.')
+    user = User.query.filter_by(username=username).first()
+    if user and user.role != 'admin':
+        raise click.ClickException('This username belongs to a driver account.')
+    if not user:
+        user = User(username=username, name=name, role='admin')
+        db.session.add(user)
+    user.password = generate_password_hash(password)
+    db.session.commit()
+    click.echo('Administrator credentials saved.')
+
+
 @auth_frame.route('/register', methods=['GET', 'POST'])
 def register():
     error = None
     if request.method == 'POST':
-        uname = request.form['username'].strip()
-        pword = request.form['password']
-        fname = request.form['name'].strip()
+        uname = request.form.get('username', '').strip()
+        pword = request.form.get('password', '')
+        fname = request.form.get('name', '').strip()
 
         if uname.lower() == 'admin':
             error = "Cannot register as admin."
             return render_template('register.html', error=error)
 
-        if User.query.filter_by(username=uname).first():
+        if not (3 <= len(uname) <= 80 and 1 <= len(fname) <= 100):
+            error = 'Enter a name and a username with 3–80 characters.'
+        elif not valid_password(pword):
+            error = 'Use a password with 8–128 characters.'
+        elif User.query.filter_by(username=uname).first():
             error = "User already exists."
         else:
-            new_user = User(username=uname, password=pword, name=fname, role='user')
+            new_user = User(username=uname, password=generate_password_hash(pword), name=fname, role='user')
             db.session.add(new_user)
-            db.session.commit()
-            return redirect(url_for('auth.login'))
+            try:
+                db.session.commit()
+            except IntegrityError:
+                db.session.rollback()
+                error = 'User already exists.'
+            else:
+                flash('Account created. Sign in to get started.', 'success')
+                return redirect(url_for('auth.login'))
 
     return render_template('register.html', error=error)
 
@@ -36,11 +90,15 @@ def register():
 def login():
     error = None
     if request.method == 'POST':
-        uname = request.form['username'].strip()
-        pword = request.form['password']
-        user = User.query.filter_by(username=uname, password=pword).first()
+        uname = request.form.get('username', '').strip()
+        pword = request.form.get('password', '')
+        user = User.query.filter_by(username=uname).first()
 
-        if user:
+        if user and password_matches(user, pword):
+            if not is_hashed(user.password):
+                user.password = generate_password_hash(pword)
+                db.session.commit()
+            session.clear()
             session['user_id'] = user.id
             session['username'] = user.username
             session['role'] = user.role
@@ -55,7 +113,7 @@ def login():
     return render_template('login.html', error=error)
 
 
-@auth_frame.route('/logout')
+@auth_frame.post('/logout')
 def logout():
     session.clear()
     return redirect(url_for('auth.login'))
@@ -67,9 +125,50 @@ def profile():
     if not user_id:
         return redirect(url_for('auth.login'))
 
-    user = User.query.get_or_404(user_id)
-    history = user.reservations
+    user = db.get_or_404(User, user_id)
+    history = Reservation.query.filter_by(user_id=user.id).order_by(
+        Reservation.parking_time.desc(), Reservation.id.desc()
+    ).all()
     return render_template('profile.html', user=user, history=history)
+
+
+@auth_frame.post('/profile/details')
+def edit_profile():
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('auth.login'))
+    user = db.get_or_404(User, user_id)
+    name = request.form.get('name', '').strip()
+    if not 1 <= len(name) <= 100:
+        flash('Enter a display name with 1–100 characters.', 'error')
+    else:
+        user.name = name
+        db.session.commit()
+        flash('Profile updated.', 'success')
+    return redirect(url_for('auth.profile'))
+
+
+@auth_frame.post('/profile/password')
+def change_password():
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('auth.login'))
+    user = db.get_or_404(User, user_id)
+    current = request.form.get('current_password', '')
+    password = request.form.get('password', '')
+    confirmation = request.form.get('confirm_password', '')
+    if not password_matches(user, current):
+        flash('Your current password is incorrect.', 'error')
+    elif not valid_password(password):
+        flash('The new password must contain 8–128 characters.', 'error')
+    elif password != confirmation:
+        flash('The new passwords do not match.', 'error')
+    else:
+        user.password = generate_password_hash(password)
+        db.session.commit()
+        session.pop('csrf_token', None)
+        flash('Password changed.', 'success')
+    return redirect(url_for('auth.profile'))
 
 
 @auth_frame.route('/stats')

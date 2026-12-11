@@ -1,73 +1,93 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All Parking Reservations</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-</head>
-<body>
-    <div class="navbar">
-        <div class="logo_box">Parking App</div>
-        <div class="navbar-center">
-            <a class="nav_link" href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
-            <a class="nav_link" href="{{ url_for('admin.user_list') }}">Users</a>
+{% extends "base.html" %}
+{% from "_components.html" import date_time, empty_state, reservation_badge with context %}
+{% set selected_status = selected_status|default('all') %}
+
+{% block title %}Reservations · Parking App{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <div>
+            <h1>Reservations</h1>
+            <p>Review active parking sessions and completed reservations.</p>
         </div>
-        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
-    </div>
+        <a class="button button-secondary" href="{{ url_for('admin.export_reservations', filter=filter, status=selected_status) }}">Download CSV</a>
+    </header>
 
-    <div class="page_wrapper">
-        <h2>All Parking Reservations</h2>
-
-        <form method="GET" action="" style="margin-bottom: 20px;">
-            <label for="filter">Filter:</label>
-            <select name="filter" onchange="this.form.submit()">
-                <option value="all" {% if filter == 'all' %}selected{% endif %}>All Time</option>
-                <option value="7days" {% if filter == '7days' %}selected{% endif %}>Last 7 Days</option>
-                <option value="30days" {% if filter == '30days' %}selected{% endif %}>Last 30 Days</option>
+    <form class="panel filter-form" method="get" action="{{ url_for('admin.all_reservations') }}">
+        <div class="field">
+            <label for="filter">Date range</label>
+            <select name="filter" id="filter">
+                <option value="all"{% if filter == 'all' %} selected{% endif %}>All time</option>
+                <option value="last_7_days"{% if filter == 'last_7_days' %} selected{% endif %}>Last 7 days</option>
+                <option value="last_30_days"{% if filter == 'last_30_days' %} selected{% endif %}>Last 30 days</option>
             </select>
-        </form>
-
-        <table class="history_table">
-            <thead>
-                <tr>
-                    <th>User</th>
-                    <th>Vehicle</th>
-                    <th>Mobile</th>
-                    <th>Lot</th>
-                    <th>Spot #</th>
-                    <th>Floor</th>
-                    <th>Start Time</th>
-                    <th>Release Time</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for r in reservations %}
-                <tr>
-                    <td>{{ r.user.name }}</td>
-                    <td>{{ r.vehicle_number }}</td>
-                    <td>{{ r.mobile_number }}</td>
-                    <td>{{ r.spot.lot.prime_location_name }}</td>
-                    <td>{{ r.spot.spot_number }}</td>
-                    <td>{{ r.spot.floor }}</td>
-                    <td>{{ r.parking_time.strftime('%Y-%m-%d %H:%M') }}</td>
-                    <td>
-                        {% if r.release_time %}
-                            {{ r.release_time.strftime('%Y-%m-%d %H:%M') }}
-                        {% else %}
-                            -
-                        {% endif %}
-                    </td>
-                    <td>{% if r.release_time %}Completed{% else %}Active{% endif %}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-
-        <div class="back_top">
-            <a href="{{ url_for('admin.admin_dashboard') }}">← Back to Dashboard</a>
         </div>
-    </div>
-</body>
-</html>
+        <div class="field">
+            <label for="status">Status</label>
+            <select name="status" id="status">
+                <option value="all"{% if selected_status == 'all' %} selected{% endif %}>Any status</option>
+                <option value="active"{% if selected_status == 'active' %} selected{% endif %}>Active</option>
+                <option value="completed"{% if selected_status == 'completed' %} selected{% endif %}>Completed</option>
+            </select>
+        </div>
+        <div class="button-row">
+            <button class="button" type="submit">Apply</button>
+            {% if filter != 'all' or selected_status != 'all' %}
+                <a class="button button-secondary" href="{{ url_for('admin.all_reservations') }}">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <section class="section" aria-labelledby="reservation-results">
+        <div class="section-header">
+            <h2 id="reservation-results">Parking sessions</h2>
+            <p class="result-count">{{ reservations|length }} {{ 'reservation' if reservations|length == 1 else 'reservations' }}</p>
+        </div>
+        {% if reservations %}
+            <div class="table-panel">
+                <div class="table-scroll" tabindex="0" role="region" aria-label="All parking reservations">
+                    <table class="record-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Driver</th>
+                                <th scope="col">Vehicle &amp; contact</th>
+                                <th scope="col">Location</th>
+                                <th scope="col">Started</th>
+                                <th scope="col">Released</th>
+                                <th scope="col">Total</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservation in reservations %}
+                                {% set spot = reservation.spot %}
+                                {% set lot = spot.lot if spot else none %}
+                                <tr>
+                                    <th scope="row">
+                                        {% if reservation.user %}
+                                            <a href="{{ url_for('admin.user_history', user_id=reservation.user.id) }}">{{ reservation.user.name }}</a>
+                                        {% else %}
+                                            <span class="muted">Unknown user</span>
+                                        {% endif %}
+                                        <small>#{{ reservation.id }}</small>
+                                    </th>
+                                    <td>{{ reservation.vehicle_number or '—' }}<small>{{ reservation.mobile_number or '—' }}</small></td>
+                                    <td>
+                                        {{ lot.prime_location_name if lot else 'Location unavailable' }}
+                                        {% if spot %}<small>Spot {{ spot.spot_number }} · Floor {{ spot.floor }}</small>{% endif %}
+                                    </td>
+                                    <td>{{ date_time(reservation.parking_time) }}</td>
+                                    <td>{{ date_time(reservation.release_time) }}</td>
+                                    <td class="table-number">{{ '₹%.2f'|format(reservation.total_cost) if reservation.release_time and reservation.total_cost is not none else '—' }}</td>
+                                    <td>{{ reservation_badge(reservation.release_time) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            {{ empty_state('No matching reservations', 'Reservations will appear here when they match the selected filters.') }}
+        {% endif %}
+    </section>
+{% endblock %}

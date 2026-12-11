@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+    <div class="auth-layout">
+        <section class="auth-panel" aria-labelledby="auth-title">
+            {% block auth_content %}{% endblock %}
+        </section>
+        <div class="auth-photo" aria-hidden="true">
+            <img src="{{ url_for('static', filename='parking.jpg') }}" width="1568" height="1045" alt="">
+        </div>
+    </div>
+{% endblock %}

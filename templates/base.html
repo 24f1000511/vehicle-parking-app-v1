@@ -1,0 +1,59 @@
+{% from "_components.html" import csrf_field, nav_link with context %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102637">
+    <title>{% block title %}Parking App{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='parking.css') }}">
+</head>
+{% set role = session.get('role') %}
+{% set home_endpoint = 'admin.admin_dashboard' if role == 'admin' else 'user.user_dashboard' if role == 'user' else 'auth.login' %}
+{% set active_page = active_page|default(request.endpoint) %}
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="site-header">
+        <div class="shell site-header-inner">
+            <a class="brand" href="{{ url_for(home_endpoint) }}">
+                <span class="brand-mark" aria-hidden="true">P</span>
+                <span class="brand-name">Parking<span> App</span></span>
+            </a>
+            {% if role in ('admin', 'user') %}
+                <nav class="site-nav" aria-label="Main navigation">
+                    {% if role == 'admin' %}
+                        {{ nav_link('admin.admin_dashboard', 'Overview', active_page) }}
+                        {{ nav_link('admin.user_list', 'Users', active_page) }}
+                        {{ nav_link('admin.all_reservations', 'Reservations', active_page) }}
+                        {{ nav_link('admin.search', 'Search', active_page) }}
+                    {% else %}
+                        {{ nav_link('user.user_dashboard', 'Parking', active_page) }}
+                        {{ nav_link('user.parking_history', 'History', active_page) }}
+                        {{ nav_link('user.search', 'Search', active_page) }}
+                    {% endif %}
+                    {{ nav_link('auth.parking_stats', 'Statistics', active_page) }}
+                    {{ nav_link('auth.profile', 'Profile', active_page) }}
+                </nav>
+                <form class="sign-out" method="post" action="{{ url_for('auth.logout') }}">
+                    {{ csrf_field() }}
+                    <button class="button button-quiet" type="submit">Sign out</button>
+                </form>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="shell main-content" id="main-content" tabindex="-1">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack" aria-live="polite">
+                    {% for category, message in messages %}
+                        <p class="flash{% if category in ('success', 'error', 'warning') %} flash-{{ category }}{% endif %}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

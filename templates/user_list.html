@@ -1,57 +1,50 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>User List - Parking App</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-</head>
-<body>
+{% extends "base.html" %}
+{% from "_components.html" import empty_state, reservation_badge with context %}
 
-    <div class="navbar">
-        <div class="logo_box">Parking App</div>
-        <div class="navbar-center">
-            <a class="nav_link" href="{{ url_for('admin.admin_dashboard') }}">Home</a>
-            <a class="nav_link" href="{{ url_for('admin.search') }}">Search</a>
-            <a class="nav_link" href="{{ url_for('auth.parking_stats') }}">Stats</a>
-            <a class="nav_link" href="{{ url_for('auth.profile') }}">Profile</a>
+{% block title %}Users · Parking App{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <div>
+            <h1>Users</h1>
+            <p>View registered accounts and their parking history.</p>
         </div>
-        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
-    </div>
+        <a class="button button-secondary" href="{{ url_for('admin.search') }}">Search users</a>
+    </header>
 
-    <div class="page_wrapper">
-        <h2>User List</h2>
-
-        <table class="user_table">
-            <tr>
-                <th>ID</th>
-                <th>Username</th>
-                <th>Name</th>
-                <th>Current Booking</th>
-                <th>History</th>
-            </tr>
-            {% for user in users %}
-            <tr>
-                <td>{{ user.id }}</td>
-                <td>{{ user.username }}</td>
-                <td>{{ user.name }}</td>
-                <td>
-                    {% if user.active_spot %}
-                        Spot #{{ user.active_spot.id }} ({{ user.active_spot.lot.prime_location_name }})
-                    {% else %}
-                        — 
-                    {% endif %}
-                </td>
-                <td>
-                    <a href="{{ url_for('admin.user_history', user_id=user.id) }}">History</a>
-                </td>
-            </tr>
-            {% endfor %}
-        </table>
-
-        <div class="back_top">
-            <a href="#">↑ Back to Top</a>
+    {% if users %}
+        <div class="table-panel">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="User directory">
+                <table class="record-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">User</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">Current reservation</th>
+                            <th scope="col">Parking history</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                            <tr>
+                                <th scope="row">{{ user.name }}<small>{{ user.username }} · #{{ user.id }}</small></th>
+                                <td>{{ user.role|capitalize }}</td>
+                                <td>
+                                    {% if user.active_spot and user.active_spot.lot %}
+                                        {{ user.active_spot.lot.prime_location_name }}
+                                        <small>Spot {{ user.active_spot.spot_number }} · Floor {{ user.active_spot.floor }}</small>
+                                    {% else %}
+                                        <span class="muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td><a href="{{ url_for('admin.user_history', user_id=user.id) }}" aria-label="View parking history for {{ user.name }}">View history</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
-
-</body>
-</html>
+    {% else %}
+        {{ empty_state('No registered users') }}
+    {% endif %}
+{% endblock %}

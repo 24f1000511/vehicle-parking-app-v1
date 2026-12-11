@@ -1,0 +1,70 @@
+{% macro csrf_field() %}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% endmacro %}
+
+{% macro nav_link(endpoint, label, active_page) %}
+    <a class="nav-link" href="{{ url_for(endpoint) }}"{% if endpoint == active_page %} aria-current="page"{% endif %}>{{ label }}</a>
+{% endmacro %}
+
+{% macro empty_state(title, hint='', label='', href='') %}
+    <div class="empty-state">
+        <h3>{{ title }}</h3>
+        {% if hint %}<p>{{ hint }}</p>{% endif %}
+        {% if href %}<a class="button button-secondary" href="{{ href }}">{{ label }}</a>{% endif %}
+    </div>
+{% endmacro %}
+
+{% macro date_time(value) %}
+    {% if value %}
+        <time class="date-time" datetime="{{ value.isoformat() }}">
+            {{- value.strftime('%d %b %Y') }}<small>{{ value.strftime('%I:%M %p') }}</small>
+        </time>
+    {% else %}
+        <span class="muted">—</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro status_badge(status) %}
+    {% if status == 'A' %}
+        <span class="badge badge-available"><span class="status-dot" aria-hidden="true"></span>Available</span>
+    {% elif status == 'R' %}
+        <span class="badge badge-reserved"><span class="status-dot" aria-hidden="true"></span>Reserved</span>
+    {% elif status == 'M' %}
+        <span class="badge badge-maintenance"><span class="status-dot" aria-hidden="true"></span>Maintenance</span>
+    {% else %}
+        <span class="badge"><span class="status-dot" aria-hidden="true"></span>Unavailable</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro reservation_badge(release_time) %}
+    {% if release_time %}
+        <span class="badge">Completed</span>
+    {% else %}
+        <span class="badge badge-available"><span class="status-dot" aria-hidden="true"></span>Active</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro lot_type(premium) %}
+    {% if premium %}
+        <span class="badge badge-premium">Premium</span>
+    {% else %}
+        <span class="badge">Standard</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro field(id, label, value='', type='text', hint='', autocomplete='', inputmode='', maxlength='', min='', step='', required=true, minlength='') %}
+    <div class="field">
+        <label for="{{ id }}">{{ label }}</label>
+        {% if hint %}<small id="{{ id }}-hint">{{ hint }}</small>{% endif %}
+        <input id="{{ id }}" name="{{ id }}" type="{{ type }}"
+            {% if type != 'password' %}value="{{ value }}"{% endif %}
+            {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+            {% if inputmode %}inputmode="{{ inputmode }}"{% endif %}
+            {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+            {% if minlength %}minlength="{{ minlength }}"{% endif %}
+            {% if min != '' %}min="{{ min }}"{% endif %}
+            {% if step %}step="{{ step }}"{% endif %}
+            {% if hint %}aria-describedby="{{ id }}-hint"{% endif %}
+            {% if required %}required{% endif %}>
+    </div>
+{% endmacro %}

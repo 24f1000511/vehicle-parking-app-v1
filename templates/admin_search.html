@@ -1,53 +1,68 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Admin Search</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-</head>
-<body>
-    <div class="navbar">
-        <div class="logo_box">Parking App</div>
-        <div class="navbar-center">
-            <a class="nav_link" href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
-            <a class="nav_link" href="{{ url_for('admin.user_list') }}">Users</a>
-            <a class="nav_link" href="{{ url_for('admin.search') }}">Search</a>
+{% extends "base.html" %}
+{% from "_components.html" import empty_state with context %}
+
+{% block title %}Search · Parking App{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <div>
+            <h1>Search</h1>
+            <p>Search by driver name, username, vehicle registration, location, address, or PIN code.</p>
         </div>
-        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
-    </div>
+    </header>
 
-    <div class="page_wrapper">
-        <h2>Admin Search</h2>
+    <form class="panel filter-form search-form" method="get" action="{{ url_for('admin.search') }}" role="search">
+        <div class="field field-grow">
+            <label for="q">Search terms</label>
+            <input type="search" name="q" id="q" value="{{ query or '' }}" maxlength="100" required>
+        </div>
+        <button class="button" type="submit">Search</button>
+    </form>
 
-        <form method="GET" action="{{ url_for('admin.search') }}" style="margin-bottom: 20px;">
-            <input type="text" name="q" placeholder="Search..." value="{{ query or '' }}" required>
-            <select name="filter">
-                <option value="username" {% if request.args.get('filter') == 'username' %}selected{% endif %}>User Name</option>
-                <option value="location" {% if request.args.get('filter') == 'location' %}selected{% endif %}>Location Name</option>
-            </select>
-            <button type="submit">Search</button>
-        </form>
-
-        {% if users %}
-            <h3>User Results</h3>
-            <ul>
-                {% for user in users %}
-                    <li>{{ user.name }} ({{ user.username }}) - <a href="{{ url_for('auth.profile') }}?id={{ user.id }}">View</a></li>
-                {% endfor %}
-            </ul>
+    {% if query %}
+        {% if users or lots %}
+            <div class="panel-grid section">
+                <section class="panel" aria-labelledby="search-users">
+                    <div class="section-header">
+                        <h2 id="search-users">Users</h2>
+                        <p class="result-count">{{ users|length }} {{ 'result' if users|length == 1 else 'results' }}</p>
+                    </div>
+                    {% if users %}
+                        <ul class="result-list">
+                            {% for user in users %}
+                                <li>
+                                    <div><strong>{{ user.name }}</strong><small>{{ user.username }}</small></div>
+                                    <a class="button button-secondary" href="{{ url_for('admin.user_history', user_id=user.id) }}" aria-label="View parking history for {{ user.name }}">History</a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="muted">No matching users.</p>
+                    {% endif %}
+                </section>
+                <section class="panel" aria-labelledby="search-lots">
+                    <div class="section-header">
+                        <h2 id="search-lots">Parking lots</h2>
+                        <p class="result-count">{{ lots|length }} {{ 'result' if lots|length == 1 else 'results' }}</p>
+                    </div>
+                    {% if lots %}
+                        <ul class="result-list">
+                            {% for lot in lots %}
+                                <li>
+                                    <div><strong>{{ lot.prime_location_name }}</strong><small>{{ lot.address }}</small></div>
+                                    <a class="button button-secondary" href="{{ url_for('admin.view_spots', lot_id=lot.id) }}" aria-label="View spots at {{ lot.prime_location_name }}">View spots</a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="muted">No matching parking lots.</p>
+                    {% endif %}
+                </section>
+            </div>
+        {% else %}
+            <div class="section">
+                {{ empty_state('No matching results', 'Try a different name, registration, or location.') }}
+            </div>
         {% endif %}
-
-        {% if lots %}
-            <h3>Parking Lot Results</h3>
-            <ul>
-                {% for lot in lots %}
-                    <li>{{ lot.prime_location_name }} - ₹{{ lot.price }} - <a href="{{ url_for('admin.view_spots', lot_id=lot.id) }}">View Spots</a></li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-
-        {% if not users and not lots and query %}
-            <p>No results found for "{{ query }}".</p>
-        {% endif %}
-    </div>
-</body>
-</html>
+    {% endif %}
+{% endblock %}
