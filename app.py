@@ -1,7 +1,7 @@
 import os
 import secrets
 
-from flask import Flask, redirect, url_for
+from flask import Flask, abort, redirect, request, session, url_for
 
 from controllers.admin import admin_frame
 from controllers.auth import auth_frame
@@ -26,6 +26,24 @@ def create_app(config=None):
     app.register_blueprint(auth_frame)
     app.register_blueprint(admin_frame)
     app.register_blueprint(user_frame)
+
+    def csrf_token():
+        if 'csrf_token' not in session:
+            session['csrf_token'] = secrets.token_urlsafe(32)
+        return session['csrf_token']
+
+    @app.context_processor
+    def template_helpers():
+        return {'csrf_token': csrf_token}
+
+    @app.before_request
+    def validate_form_token():
+        if request.method not in {'POST', 'PUT', 'PATCH', 'DELETE'}:
+            return
+        expected = session.get('csrf_token', '')
+        supplied = request.form.get('csrf_token', '')
+        if not expected or not secrets.compare_digest(expected.encode(), supplied.encode()):
+            abort(400, 'The form expired. Reload the page and try again.')
 
     @app.get('/')
     def index():

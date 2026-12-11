@@ -113,7 +113,7 @@ def login():
     return render_template('login.html', error=error)
 
 
-@auth_frame.route('/logout')
+@auth_frame.post('/logout')
 def logout():
     session.clear()
     return redirect(url_for('auth.login'))
