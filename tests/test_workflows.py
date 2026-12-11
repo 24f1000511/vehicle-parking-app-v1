@@ -1,4 +1,8 @@
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Barrier
 
 try:
     import flask_sqlalchemy
@@ -158,3 +162,41 @@ class ParkingWorkflows(unittest.TestCase):
         self.assertEqual(self.client.get('/user/dashboard').status_code, 200)
         with self.app.app_context():
             self.assertNotEqual(User.query.filter_by(username=username).one().password, password)
+
+    def test_two_drivers_cannot_book_the_same_spot(self):
+        with TemporaryDirectory() as folder:
+            uri = 'sqlite:///' + (Path(folder) / 'race-test.db').as_posix()
+            app = create_app(dict(TESTING=True, SECRET_KEY='test-only',
+                                  SQLALCHEMY_DATABASE_URI=uri))
+            with app.app_context():
+                lot = ParkingLot(prime_location_name='Race Test', address='Test Road',
+                                 pin_code='560003', price=20, max_spots=1, num_floors=1, premium=False)
+                spot = ParkingSpot(spot_number=1)
+                lot.spots = [spot]
+                users = [User(username=f'thread-{i}', name=f'Driver {i}', password='unused', role='user')
+                         for i in range(2)]
+                db.session.add_all([lot, *users])
+                db.session.commit()
+                spot_id = spot.id
+                ids = [user.id for user in users]
+            both_ready = Barrier(2)
+
+            def submit(user_id):
+                with app.test_client() as client:
+                    with client.session_transaction() as session:
+                        session.update(user_id=user_id, role='user', csrf_token='test-form-token')
+                    both_ready.wait(timeout=5)
+                    return client.post(f'/user/reserve_manual/{spot_id}', data=dict(
+                        vehicle_number=f'TEST {user_id}', mobile_number='9876543210',
+                        csrf_token='test-form-token',
+                    )).status_code
+
+            try:
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    self.assertEqual(list(pool.map(submit, ids)), [302, 302])
+                with app.app_context():
+                    self.assertEqual(Reservation.query.count(), 1)
+                    self.assertEqual(db.session.get(ParkingSpot, spot_id).status, 'R')
+            finally:
+                with app.app_context():
+                    db.engine.dispose()
