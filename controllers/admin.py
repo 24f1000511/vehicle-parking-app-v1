@@ -3,11 +3,11 @@ from models.User import db, User
 from models.ParkingLot import ParkingLot
 from models.ParkingSpot import ParkingSpot
 from models.Reservation import Reservation
-from datetime import datetime, timedelta
 from functools import wraps
 
 from sqlalchemy import func, or_
 
+from controllers.reservations import filtered_reservations, reservation_export
 from controllers.transactions import begin_parking_write
 from lot_rules import desired_floors, parse_lot_details, plan_existing_spots
 
@@ -217,19 +217,32 @@ def search():
     return render_template('admin_search.html', query=query, users=users, lots=lots)
 
 
-@admin_frame.route('/reservations')
+ADMIN_WINDOWS = {'all': None, 'last_7_days': 7, 'last_30_days': 30}
+
+
+def _reservation_selection():
+    period = request.args.get('filter', 'all')
+    if period not in ADMIN_WINDOWS:
+        period = 'all'
+    status = request.args.get('status', 'all')
+    if status not in ('all', 'active', 'completed'):
+        status = 'all'
+    return period, status, filtered_reservations(
+        Reservation.query, days=ADMIN_WINDOWS[period], status=status
+    )
+
+
+@admin_frame.get('/reservations')
 @admin_required
 def all_reservations():
-    filter = request.args.get('filter', 'all')
-    now = datetime.now()
+    period, status, query = _reservation_selection()
+    return render_template(
+        'reservations.html', reservations=query.all(), filter=period, selected_status=status
+    )
 
-    if filter == 'last_7_days':
-        cutoff = now - timedelta(days=7)
-        reservations = Reservation.query.filter(Reservation.parking_time >= cutoff).order_by(Reservation.parking_time.desc()).all()
-    elif filter == 'last_30_days':
-        cutoff = now - timedelta(days=30)
-        reservations = Reservation.query.filter(Reservation.parking_time >= cutoff).order_by(Reservation.parking_time.desc()).all()
-    else:
-        reservations = Reservation.query.order_by(Reservation.parking_time.desc()).all()
 
-    return render_template('reservations.html', reservations=reservations, filter=filter)
+@admin_frame.get('/reservations.csv')
+@admin_required
+def export_reservations():
+    _, _, query = _reservation_selection()
+    return reservation_export(query, 'parking-reservations.csv')
