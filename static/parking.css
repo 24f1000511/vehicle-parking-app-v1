@@ -1059,3 +1059,40 @@ img {
 .spot-link .spot-number span {
     color: var(--teal);
 }
+
+
+.search-form {
+    max-width: 48rem;
+}
+
+.result-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.result-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .55rem 1rem;
+    padding: .8rem 0;
+    border-top: 1px solid var(--border);
+}
+
+.result-list li:last-child {
+    padding-bottom: 0;
+}
+
+.result-list li > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.result-list small {
+    display: block;
+    color: var(--muted);
+    font-size: .86rem;
+}
