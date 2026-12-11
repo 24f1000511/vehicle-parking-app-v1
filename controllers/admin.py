@@ -96,12 +96,45 @@ def edit_lot(lot_id):
     return redirect(url_for('admin.admin_dashboard'))
 
 
-@admin_frame.route('/view_spots/<int:lot_id>')
+@admin_frame.get('/view_spots/<int:lot_id>')
 @admin_required
 def view_spots(lot_id):
-    lot = ParkingLot.query.get_or_404(lot_id)
-    spots = ParkingSpot.query.filter_by(lot_id=lot.id).all()
-    return render_template('view_spots.html', lot=lot, spots=spots)
+    lot = db.get_or_404(ParkingLot, lot_id)
+    floor = request.args.get('floor', 0, type=int)
+    if not 1 <= floor <= lot.num_floors:
+        floor = 0
+    status = request.args.get('status', 'all')
+    if status not in ('all', 'A', 'R', 'M'):
+        status = 'all'
+    query = ParkingSpot.query.filter_by(lot_id=lot.id)
+    if floor:
+        query = query.filter_by(floor=floor)
+    if status != 'all':
+        query = query.filter_by(status=status)
+    spots = query.order_by(ParkingSpot.floor, ParkingSpot.spot_number).all()
+    return render_template(
+        'view_spots.html', lot=lot, spots=spots, selected_floor=floor, selected_status=status
+    )
+
+
+@admin_frame.post('/spots/<int:spot_id>/maintenance')
+@admin_required
+def toggle_maintenance(spot_id):
+    begin_parking_write()
+    spot = db.get_or_404(ParkingSpot, spot_id)
+    if spot.status not in ('A', 'M') or Reservation.query.filter_by(
+        spot_id=spot.id, release_time=None
+    ).first():
+        flash('Release the active reservation before changing this spot.', 'error')
+    else:
+        spot.status = 'M' if spot.status == 'A' else 'A'
+        db.session.commit()
+        if spot.status == 'M':
+            flash(f'Spot {spot.spot_number} is now out of service.', 'success')
+        else:
+            flash(f'Spot {spot.spot_number} is available for booking.', 'success')
+    return redirect(url_for('admin.view_spots', lot_id=spot.lot_id))
+
 
 @admin_frame.route('/spot_details/<int:spot_id>')
 @admin_required
