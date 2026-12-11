@@ -126,8 +126,49 @@ def profile():
         return redirect(url_for('auth.login'))
 
     user = User.query.get_or_404(user_id)
-    history = user.reservations
+    history = Reservation.query.filter_by(user_id=user.id).order_by(
+        Reservation.parking_time.desc(), Reservation.id.desc()
+    ).all()
     return render_template('profile.html', user=user, history=history)
+
+
+@auth_frame.post('/profile/details')
+def edit_profile():
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('auth.login'))
+    user = db.get_or_404(User, user_id)
+    name = request.form.get('name', '').strip()
+    if not 1 <= len(name) <= 100:
+        flash('Enter a display name with 1–100 characters.', 'error')
+    else:
+        user.name = name
+        db.session.commit()
+        flash('Profile updated.', 'success')
+    return redirect(url_for('auth.profile'))
+
+
+@auth_frame.post('/profile/password')
+def change_password():
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('auth.login'))
+    user = db.get_or_404(User, user_id)
+    current = request.form.get('current_password', '')
+    password = request.form.get('password', '')
+    confirmation = request.form.get('confirm_password', '')
+    if len(current) > 128 or not password_matches(user, current):
+        flash('Your current password is incorrect.', 'error')
+    elif not valid_password(password):
+        flash('The new password must contain 8–128 characters.', 'error')
+    elif password != confirmation:
+        flash('The new passwords do not match.', 'error')
+    else:
+        user.password = generate_password_hash(password)
+        db.session.commit()
+        session.pop('csrf_token', None)
+        flash('Password changed.', 'success')
+    return redirect(url_for('auth.profile'))
 
 
 @auth_frame.route('/stats')
