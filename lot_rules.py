@@ -1,4 +1,5 @@
 import re
+from collections import Counter
 from decimal import Decimal, InvalidOperation
 
 
@@ -36,3 +37,32 @@ def desired_floors(spots, floors):
         for _ in range(per_floor + (floor <= extra))
     )
     return dict(enumerate(floor_slots, 1))
+
+
+def plan_existing_spots(capacity, floors, existing):
+    targets = Counter(desired_floors(capacity, floors).values())
+    kept = {number: floor for number, floor, protected in existing if protected}
+    if len(kept) > capacity or any(floor not in targets for floor in kept.values()):
+        raise ValueError('This change would remove a reserved, maintained, or historically used spot.')
+
+    used = Counter(kept.values())
+    pending = []
+    for number, floor, protected in sorted(existing):
+        if protected:
+            continue
+        if len(kept) < capacity and used[floor] < targets[floor]:
+            kept[number] = floor
+            used[floor] += 1
+        else:
+            pending.append(number)
+
+    next_number = max((number for number, _, _ in existing), default=0) + 1
+    room = capacity - len(kept)
+    pending = pending[:room]
+    pending.extend(range(next_number, next_number + room - len(pending)))
+    for number in pending:
+        floor = min((floor for floor in targets if used[floor] < targets[floor]),
+                    key=lambda floor: (used[floor], floor))
+        kept[number] = floor
+        used[floor] += 1
+    return kept

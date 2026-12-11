@@ -6,7 +6,8 @@ from models.Reservation import Reservation
 from datetime import datetime, timedelta
 from functools import wraps
 
-from lot_rules import desired_floors, parse_lot_details
+from controllers.transactions import begin_parking_write
+from lot_rules import desired_floors, parse_lot_details, plan_existing_spots
 
 admin_frame = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -53,61 +54,46 @@ def add_parking_lot():
 @admin_frame.route('/edit_lot/<int:lot_id>', methods=['GET', 'POST'])
 @admin_required
 def edit_lot(lot_id):
-    lot = ParkingLot.query.get_or_404(lot_id)
+    if request.method == 'GET':
+        return render_template('edit_parking_lot.html', lot=db.get_or_404(ParkingLot, lot_id))
 
-    if request.method == 'POST':
-        lot.prime_location_name = request.form['prime_location_name']
-        lot.address = request.form['address']
-        lot.pin_code = request.form['pin_code']
-        lot.price = float(request.form['price'])
-        new_max_spots = int(request.form['max_spots'])
-        new_num_floors = int(request.form['num_floors'])
-        lot.premium = 'premium' in request.form
+    begin_parking_write()
+    lot = db.get_or_404(ParkingLot, lot_id)
+    try:
+        details = parse_lot_details(request.form)
+        if bool(lot.premium) != details['premium'] and Reservation.query.join(ParkingSpot).filter(
+            ParkingSpot.lot_id == lot.id, Reservation.release_time.is_(None)
+        ).first():
+            raise ValueError('Release active reservations before changing the lot type.')
 
-        if lot.max_spots != new_max_spots or lot.num_floors != new_num_floors:
-            existing_spots = ParkingSpot.query.filter_by(lot_id=lot.id).all()
-
-            reserved_spots = []
-            free_spots = []
-
-            for s in existing_spots:
-                has_reservation = Reservation.query.filter_by(spot_id=s.id).first()
-                if has_reservation:
-                    reserved_spots.append(s)
+        if lot.max_spots != details['max_spots'] or lot.num_floors != details['num_floors']:
+            historic_ids = {
+                spot_id for (spot_id,) in db.session.query(Reservation.spot_id).join(ParkingSpot)
+                .filter(ParkingSpot.lot_id == lot.id).distinct()
+            }
+            plan = plan_existing_spots(details['max_spots'], details['num_floors'], [
+                (spot.spot_number, spot.floor, spot.id in historic_ids or spot.status != 'A')
+                for spot in lot.spots
+            ])
+            for spot in list(lot.spots):
+                if spot.spot_number in plan:
+                    spot.floor = plan.pop(spot.spot_number)
                 else:
-                    db.session.delete(s)
-            db.session.commit()
+                    lot.spots.remove(spot)
+            for number, floor in plan.items():
+                lot.spots.append(ParkingSpot(spot_number=number, floor=floor))
+    except ValueError as error:
+        flash(str(error), 'error')
+        db.session.rollback()
+        return render_template('edit_parking_lot.html', lot=lot, form_values=request.form), 400
 
-            reserved_count = len(reserved_spots)
-            remaining_spots = new_max_spots - reserved_count
-            current_spot_number = 1
-
-            for spot in reserved_spots:
-                spot.spot_number = current_spot_number
-                current_spot_number += 1
-
-            spots_per_floor = remaining_spots // new_num_floors
-            extra = remaining_spots % new_num_floors
-
-            for floor in range(1, new_num_floors + 1):
-                count = spots_per_floor + (1 if floor <= extra else 0)
-                for _ in range(count):
-                    db.session.add(ParkingSpot(
-                        lot_id=lot.id,
-                        floor=floor,
-                        spot_number=current_spot_number,
-                        premium=lot.premium
-                    ))
-                    current_spot_number += 1
-
-            lot.max_spots = new_max_spots
-            lot.num_floors = new_num_floors
-
-        db.session.commit()
-        flash("Parking lot updated.")
-        return redirect(url_for('admin.admin_dashboard'))
-
-    return render_template('edit_parking_lot.html', lot=lot)
+    for field, value in details.items():
+        setattr(lot, field, value)
+    for spot in lot.spots:
+        spot.premium = lot.premium
+    db.session.commit()
+    flash('Parking lot updated.', 'success')
+    return redirect(url_for('admin.admin_dashboard'))
 
 
 @admin_frame.route('/view_spots/<int:lot_id>')

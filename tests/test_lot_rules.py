@@ -1,6 +1,6 @@
 import unittest
 
-from lot_rules import desired_floors, parse_lot_details
+from lot_rules import desired_floors, parse_lot_details, plan_existing_spots
 
 
 class LotRulesTests(unittest.TestCase):
@@ -23,3 +23,18 @@ class LotRulesTests(unittest.TestCase):
 
     def test_floor_distribution_covers_every_number(self):
         self.assertEqual(desired_floors(7, 3), {1: 1, 2: 1, 3: 1, 4: 2, 5: 2, 6: 3, 7: 3})
+
+    def test_growth_keeps_protected_spots_and_makes_room(self):
+        existing = [(1, 1, False), (2, 1, False), (3, 2, True)]
+        plan = plan_existing_spots(5, 3, existing)
+        self.assertEqual(plan[3], 2)
+        self.assertEqual(set(plan), {1, 2, 3, 4, 5})
+        self.assertEqual(set(plan.values()), {1, 2, 3})
+
+    def test_shrink_removes_unused_numbers_before_historic_ones(self):
+        existing = [(1, 1, False), (2, 1, False), (3, 1, True)]
+        self.assertEqual(plan_existing_spots(2, 1, existing), {1: 1, 3: 1})
+
+    def test_protected_spot_stays_on_a_surviving_floor(self):
+        with self.assertRaises(ValueError):
+            plan_existing_spots(3, 1, [(1, 2, True)])
