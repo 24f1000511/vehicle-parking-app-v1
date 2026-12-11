@@ -1,8 +1,12 @@
+import re
+
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+
+from controllers.transactions import begin_parking_write
 from models.ParkingLot import ParkingLot
 from models.ParkingSpot import ParkingSpot
 from models.Reservation import Reservation
-from models.User import db, User
+from models import db
 from datetime import datetime, timedelta
 from functools import wraps
 from parking_rules import parking_charge
@@ -44,68 +48,56 @@ def view_lot(lot_id):
     spots = ParkingSpot.query.filter_by(lot_id=lot_id).all()
     return render_template('view_lot.html', lot=lot, spots=spots)
 
-@user_frame.route('/reserve_first/<int:lot_id>', methods=['POST'])
+def _reserve(lot, spot=None):
+    vehicle = ' '.join(request.form.get('vehicle_number', '').upper().split())
+    mobile = re.sub(r'[ -]', '', request.form.get('mobile_number', '').strip())
+    lot_page = url_for('user.view_lot', lot_id=lot.id)
+
+    if not re.fullmatch(r'[A-Z0-9][A-Z0-9 -]{1,19}', vehicle):
+        flash('Enter a vehicle number with 2–20 letters, numbers, spaces or hyphens.', 'error')
+        return redirect(lot_page)
+    if len(mobile) > 15 or not re.fullmatch(r'\+?[0-9]{7,15}', mobile):
+        flash('Enter a valid mobile number with 7–15 digits.', 'error')
+        return redirect(lot_page)
+
+    user_id = session['user_id']
+    if Reservation.query.filter_by(user_id=user_id, release_time=None).first():
+        flash('Release your current spot before making another reservation.', 'error')
+        return redirect(url_for('user.user_dashboard'))
+
+    if spot is None:
+        spot = ParkingSpot.query.filter_by(lot_id=lot.id, status='A').order_by(
+            ParkingSpot.floor, ParkingSpot.spot_number
+        ).first()
+
+    if not spot or spot.status != 'A':
+        flash('This spot is no longer available. Select an available spot or another lot.', 'error')
+        return redirect(lot_page)
+
+    spot.status = 'R'
+    db.session.add(Reservation(
+        spot_id=spot.id, user_id=user_id, vehicle_number=vehicle,
+        mobile_number=mobile, cost_per_hour=lot.price, total_cost=0,
+    ))
+    db.session.commit()
+    flash(f'Spot {spot.spot_number} is reserved at {lot.prime_location_name}.', 'success')
+    return redirect(url_for('user.user_dashboard'))
+
+
+@user_frame.post('/reserve_first/<int:lot_id>')
 @login_required
 def reserve_first(lot_id):
-    user_id = session['user_id']
-    vehicle_number = request.form.get('vehicle_number')
-    mobile_number = request.form.get('mobile_number')
+    begin_parking_write()
+    return _reserve(db.get_or_404(ParkingLot, lot_id))
 
-    if not vehicle_number or not mobile_number:
-        flash("Vehicle number and mobile number are required.")
-        return redirect(url_for('user.view_lot', lot_id=lot_id))
 
-    active = Reservation.query.filter_by(user_id=user_id, release_time=None).first()
-    if active:
-        flash("You already have an active reservation.")
-        return redirect(url_for('user.user_dashboard'))
-
-    spot = ParkingSpot.query.filter_by(lot_id=lot_id, status='A').first()
-    if not spot:
-        flash("No available spots in this lot.")
-        return redirect(url_for('user.view_lot', lot_id=lot_id))
-
-    spot.status = 'R'
-    db.session.commit()
-
-    lot = ParkingLot.query.get(lot_id)
-    reservation = Reservation(spot_id=spot.id,user_id=user_id,vehicle_number=vehicle_number,mobile_number=mobile_number,cost_per_hour=lot.price,total_cost=0)
-    db.session.add(reservation)
-    db.session.commit()
-    flash("Spot reserved successfully.")
-    return redirect(url_for('user.user_dashboard'))
-
-@user_frame.route('/reserve_manual/<int:spot_id>', methods=['POST'])
+@user_frame.post('/reserve_manual/<int:spot_id>')
 @login_required
 def reserve_manual(spot_id):
-    user_id = session['user_id']
-    vehicle_number = request.form.get('vehicle_number')
-    mobile_number = request.form.get('mobile_number')
+    begin_parking_write()
+    spot = db.get_or_404(ParkingSpot, spot_id)
+    return _reserve(spot.lot, spot)
 
-    if not vehicle_number or not mobile_number:
-        flash("Vehicle number and mobile number are required.")
-        return redirect(url_for('user.user_dashboard'))
-
-    active = Reservation.query.filter_by(user_id=user_id, release_time=None).first()
-    if active:
-        flash("You already have an active reservation.")
-        return redirect(url_for('user.user_dashboard'))
-
-    spot = ParkingSpot.query.get_or_404(spot_id)
-    if spot.status != 'A':
-        flash("Selected spot is not available.")
-        return redirect(url_for('user.view_lot', lot_id=spot.lot_id))
-
-    spot.status = 'R'
-    db.session.commit()
-
-    lot = ParkingLot.query.get(spot.lot_id)
-    reservation = Reservation(spot_id=spot.id,user_id=user_id,vehicle_number=vehicle_number,mobile_number=mobile_number,cost_per_hour=lot.price,total_cost=0)
-    db.session.add(reservation)
-    db.session.commit()
-
-    flash("Spot reserved successfully.")
-    return redirect(url_for('user.user_dashboard'))
 
 @user_frame.route('/release/<int:reservation_id>')
 @login_required
