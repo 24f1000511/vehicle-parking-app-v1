@@ -1,0 +1,36 @@
+{% from "_components.html" import csrf_field, field with context %}
+
+{% macro lot_form(action, submit_label, lot=none, form_values=none) %}
+    {% set values = form_values if form_values is not none else {} %}
+    {% set premium = ('premium' in values) if form_values is not none else lot and lot.premium %}
+    <form class="panel form-stack lot-form" method="post" action="{{ action }}">
+        {{ csrf_field() }}
+
+        <fieldset class="form-section">
+            <legend>Location details</legend>
+            <div class="form-grid">
+                {{ field('prime_location_name', 'Location name', value=values.get('prime_location_name', lot.prime_location_name if lot else ''), maxlength='100') }}
+                {{ field('pin_code', 'PIN code', value=values.get('pin_code', lot.pin_code if lot else ''), inputmode='numeric', maxlength='6') }}
+                <div class="field form-wide">
+                    <label for="address">Address</label>
+                    <textarea name="address" id="address" rows="2" maxlength="255" required>{{ values.get('address', lot.address if lot else '') }}</textarea>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+            <legend>Capacity and pricing</legend>
+            <div class="form-grid">
+                {{ field('max_spots', 'Total spots', value=values.get('max_spots', lot.max_spots if lot else ''), type='number', min='1') }}
+                {{ field('num_floors', 'Number of floors', value=values.get('num_floors', lot.num_floors if lot else 1), type='number', min='1') }}
+                {{ field('price', 'Hourly price (₹)', value=values.get('price', lot.price if lot else ''), type='number', min='0', step='0.01') }}
+                <label class="check-field lot-premium"><input type="checkbox" name="premium"{% if premium %} checked{% endif %}> Premium lot</label>
+            </div>
+        </fieldset>
+
+        <div class="button-row">
+            <button class="button" type="submit">{{ submit_label }}</button>
+            <a class="button button-secondary" href="{{ url_for('admin.admin_dashboard') }}">Cancel</a>
+        </div>
+    </form>
+{% endmacro %}

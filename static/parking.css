@@ -1012,3 +1012,28 @@ img {
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
     }
 }
+
+
+.lot-form {
+    max-width: 49rem;
+}
+
+.form-section {
+    min-width: 0;
+    margin: 0 0 .4rem;
+    padding: 0 0 1.3rem;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.form-section legend {
+    padding: 0;
+    margin-bottom: .85rem;
+    font-size: 1.12rem;
+    font-weight: 750;
+    letter-spacing: -.02em;
+}
+
+.lot-premium {
+    align-self: end;
+}
