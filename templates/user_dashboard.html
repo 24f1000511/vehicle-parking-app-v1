@@ -1,89 +1,86 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>User Dashboard</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
-</head>
-<body style="font-family: 'Roboto', sans-serif; margin: 0;">
+{% extends "base.html" %}
+{% from "_components.html" import csrf_field, date_time, empty_state, reservation_badge with context %}
+{% from "_lots.html" import driver_lot with context %}
+{% set q = q|default('') %}
+{% set kind = kind|default('all') %}
+{% set sort = sort|default('name') %}
 
-    <div class="navbar">
-        <div class="logo_box">Parking App</div>
-        <div class="navbar-center">
-            <a class="nav_link" href="{{ url_for('user.user_dashboard') }}">Home</a>
-            <a class="nav_link" href="{{ url_for('user.search') }}">Search</a>
-            <a class="nav_link" href="{{ url_for('auth.parking_stats') }}">Stats</a>
-            <a class="nav_link" href="{{ url_for('auth.profile') }}">Profile</a>
-        </div>
-        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
-    </div>
+{% block title %}Parking lots · Parking App{% endblock %}
 
-    <div class="page_wrapper">
+{% block content %}
+    <section class="hero parking-hero" aria-labelledby="parking-title">
+        <h1 id="parking-title">Find a parking spot</h1>
+        <p>Compare hourly rates and availability, then choose a spot or book the first one free.</p>
+    </section>
 
-        {% with messages = get_flashed_messages() %}
-            {% if messages %}
-                <div class="flash_message">
-                    {% for message in messages %}
-                        {{ message }}
-                    {% endfor %}
+    {% if active %}
+        <section class="panel active-reservation section" aria-labelledby="active-title">
+            <div class="section-header">
+                <div>
+                    <h2 id="active-title">Current reservation</h2>
+                    <p>{{ active.spot.lot.prime_location_name }}</p>
                 </div>
-            {% endif %}
-        {% endwith %}
-
-        {% if active %}
-            <h2 style="text-align: center; margin-top: 30px;">Active Reservation</h2>
-            <div class="lot_card" style="
-                background-color: #5ac9ea;
-                padding: 20px;
-                border-radius: 14px;
-                max-width: 500px;
-                margin: 20px auto;
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-                text-align: center;
-            ">
-                <p><strong>Location:</strong> {{ active.spot.lot.prime_location_name }}</p>
-                <p><strong>Status:</strong> {{ active.spot.status }}</p>
-                <p><strong>Floor:</strong> {{ active.spot.floor }}</p>
-                <p><strong>Parking Time:</strong> {{ active.parking_time }}</p>
-                <p><strong>To Pay:</strong> ₹{{ current_cost }}</p>
-                <a href="{{ url_for('user.release_spot', reservation_id=active.id) }}">
-                    <button style="margin-top: 10px;">Release Spot</button>
-                </a>
+                {{ reservation_badge(active.release_time) }}
             </div>
+            <div class="active-reservation-body">
+                <dl class="data-pairs">
+                    <div><dt>Spot</dt><dd>{{ active.spot.spot_number }} · Floor {{ active.spot.floor }}</dd></div>
+                    <div><dt>Vehicle</dt><dd>{{ active.vehicle_number }}</dd></div>
+                    <div><dt>Started</dt><dd>{{ date_time(active.parking_time) }}</dd></div>
+                    <div><dt>Estimated cost</dt><dd>₹{{ '%.2f'|format(current_cost) }}</dd></div>
+                </dl>
+                <form method="post" action="{{ url_for('user.release_spot', reservation_id=active.id) }}">
+                    {{ csrf_field() }}
+                    <button class="button" type="submit">Release spot</button>
+                </form>
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="section" aria-labelledby="lots-title">
+        <div class="section-header">
+            <h2 id="lots-title">Parking lots</h2>
+            <p class="result-count">{{ lots|length }} {{ 'location' if lots|length == 1 else 'locations' }}</p>
+        </div>
+
+        <form class="panel filter-form dashboard-filters" method="get" action="{{ url_for('user.user_dashboard') }}">
+            <div class="field field-grow">
+                <label for="q">Location</label>
+                <input type="search" name="q" id="q" value="{{ q }}" placeholder="Search by location">
+            </div>
+            <div class="field">
+                <label for="kind">Lot type</label>
+                <select name="kind" id="kind">
+                    <option value="all"{% if kind == 'all' %} selected{% endif %}>All types</option>
+                    <option value="standard"{% if kind == 'standard' %} selected{% endif %}>Standard</option>
+                    <option value="premium"{% if kind == 'premium' %} selected{% endif %}>Premium</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="sort">Sort by</label>
+                <select name="sort" id="sort">
+                    <option value="name"{% if sort == 'name' %} selected{% endif %}>Location name</option>
+                    <option value="price"{% if sort == 'price' %} selected{% endif %}>Lowest price</option>
+                    <option value="availability"{% if sort == 'availability' %} selected{% endif %}>Most spots free</option>
+                </select>
+            </div>
+            <label class="check-field"><input type="checkbox" name="available" value="1"{% if available %} checked{% endif %}> Spots available</label>
+            <div class="button-row">
+                <button class="button" type="submit">Apply</button>
+                {% if q or kind != 'all' or available or sort != 'name' %}
+                    <a class="button button-secondary" href="{{ url_for('user.user_dashboard') }}">Clear</a>
+                {% endif %}
+            </div>
+        </form>
+
+        {% if lots %}
+            <div class="lot-grid">
+                {% for lot in lots %}{{ driver_lot(lot) }}{% endfor %}
+            </div>
+        {% elif q or kind != 'all' or available %}
+            {{ empty_state('No matching parking lots', 'Try another location or clear the filters.', 'Clear filters', url_for('user.user_dashboard')) }}
+        {% else %}
+            {{ empty_state('No parking lots yet', 'Parking lots will appear here once they are added.') }}
         {% endif %}
-
-        <h2 style="text-align: center; margin-top: 40px;">Available Parking Lots</h2>
-        <p style="text-align: center; margin-top: -10px; font-size: 0.95em; color: #444;">
-            <em>Premium lots allow a maximum of 24 hours parking.</em><br>
-            <em>Regular lots will charge ₹100 per day after the first 8 hours.</em>
-        </p>
-
-        <div class="grid_parking lot_grid">
-            {% for lot in lots %}
-                <a href="{{ url_for('user.view_lot', lot_id=lot.id) }}" style="text-decoration: none;">
-                    <div class="lot_card" style="
-                        background-color: #5ac9ea;
-                        padding: 20px;
-                        border-radius: 14px;
-                        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-                        color: #000;
-                        text-align: center;
-                    ">
-                        <div style="font-size: 1.3em; font-weight: bold;">{{ lot.name }}</div>
-                        <div style="margin: 6px 0;">{{ lot.address }}, PIN: {{ lot.pin_code }}</div>
-                        <div style="font-weight: 500; color: #444;">{{ 'Premium Lot' if lot.premium else 'Regular Lot' }}</div>
-                        <div style="font-size: 1.4em; font-weight: bold; margin-top: 10px;">₹{{ lot.price }}<span style="font-size: 0.75em;">/hr</span></div>
-                        <div style="margin-top: 8px;">Available Spots: {{ lot.available_spots }}</div>
-                    </div>
-                </a>
-            {% endfor %}
-        </div>
-
-        <div style="text-align: center; margin: 40px 0;">
-            <a href="{{ url_for('user.parking_history') }}" class="back_link">→ View Parking History</a>
-        </div>
-
-    </div>
-
-</body>
-</html>
+    </section>
+{% endblock %}

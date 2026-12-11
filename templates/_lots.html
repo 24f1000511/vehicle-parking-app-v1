@@ -1,0 +1,26 @@
+{% from "_components.html" import lot_type %}
+
+{% macro driver_lot(lot) %}
+    {% set total = lot.max_spots %}
+    {% set free = lot.available_spots if lot.available_spots is defined else lot.spots|selectattr('status', 'equalto', 'A')|list|length %}
+    <article class="panel lot-card">
+        <div class="lot-card-top">
+            <span class="lot-mark" aria-hidden="true">P</span>
+            {{ lot_type(lot.premium) }}
+        </div>
+        <div>
+            <h3>{{ lot.prime_location_name }}</h3>
+            <p class="lot-address">{{ lot.address }} <span>{{ lot.pin_code }}</span></p>
+        </div>
+        <div class="lot-card-data">
+            <p class="lot-price">₹{{ '%.2f'|format(lot.price) }}<small> / hour</small></p>
+            <div class="lot-capacity">
+                <span{% if free %} class="capacity-free"{% endif %}><strong>{{ free }}</strong> of {{ total }} free</span>
+                <meter min="0" max="{{ total or 1 }}" value="{{ free }}" aria-hidden="true"></meter>
+            </div>
+        </div>
+        <a class="button button-secondary lot-card-action" href="{{ url_for('user.view_lot', lot_id=lot.id) }}" aria-label="View spots at {{ lot.prime_location_name }}">
+            View spots <span aria-hidden="true">→</span>
+        </a>
+    </article>
+{% endmacro %}
