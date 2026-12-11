@@ -28,7 +28,10 @@ def login_required(f):
 def _listed_lots(query='', kind='all', available=False, sort='name'):
     availability = db.session.query(
         ParkingSpot.lot_id, func.count(ParkingSpot.id).label('available')
-    ).filter_by(status='A').group_by(ParkingSpot.lot_id).subquery()
+    ).filter(
+        ParkingSpot.status == 'A',
+        ~ParkingSpot.reservations.any(Reservation.release_time.is_(None)),
+    ).group_by(ParkingSpot.lot_id).subquery()
     open_spots = func.coalesce(availability.c.available, 0)
     lots = db.session.query(ParkingLot, open_spots).outerjoin(
         availability, ParkingLot.id == availability.c.lot_id
@@ -113,12 +116,15 @@ def _reserve(lot, spot=None):
         flash('Release your current spot before making another reservation.', 'error')
         return redirect(url_for('user.user_dashboard'))
 
-    if spot is None:
-        spot = ParkingSpot.query.filter_by(lot_id=lot.id, status='A').order_by(
-            ParkingSpot.floor, ParkingSpot.spot_number
-        ).first()
-
-    if not spot or spot.status != 'A':
+    open_spots = ParkingSpot.query.filter(
+        ParkingSpot.lot_id == lot.id,
+        ParkingSpot.status == 'A',
+        ~ParkingSpot.reservations.any(Reservation.release_time.is_(None)),
+    )
+    if spot:
+        open_spots = open_spots.filter(ParkingSpot.id == spot.id)
+    spot = open_spots.order_by(ParkingSpot.floor, ParkingSpot.spot_number).first()
+    if not spot:
         flash('This spot is no longer available. Select an available spot or another lot.', 'error')
         return redirect(lot_page)
 
@@ -169,8 +175,13 @@ def release_spot(reservation_id):
     )
     reservation.total_cost = charge.total
 
-    if spot:
-        spot.status = 'A'
+    if spot and spot.status != 'M':
+        still_reserved = Reservation.query.filter(
+            Reservation.spot_id == spot.id,
+            Reservation.id != reservation.id,
+            Reservation.release_time.is_(None),
+        ).first()
+        spot.status = 'R' if still_reserved else 'A'
 
     db.session.commit()
 

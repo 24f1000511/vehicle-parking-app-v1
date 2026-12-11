@@ -98,6 +98,30 @@ class ParkingWorkflows(unittest.TestCase):
             self.assertIsNotNone(db.session.get(ParkingLot, self.lot_id))
             self.assertIsNotNone(db.session.get(Reservation, reservation_id).spot)
 
+    def test_releasing_one_legacy_booking_does_not_free_a_shared_spot(self):
+        self.sign_in()
+        reservation_id = self.reserve()
+        with self.app.app_context():
+            other = User(username='other-driver', name='Other Driver',
+                         password='legacy-password', role='user')
+            db.session.add(other)
+            db.session.flush()
+            db.session.add(Reservation(spot_id=self.first_spot, user_id=other.id,
+                                       vehicle_number='CD 34', mobile_number='9876543210',
+                                       cost_per_hour=40, total_cost=0))
+            db.session.commit()
+
+        self.post(f'/user/release/{reservation_id}')
+        with self.app.app_context():
+            spot = db.session.get(ParkingSpot, self.first_spot)
+            self.assertEqual(spot.status, 'R')
+            spot.status = 'A'  # A stale status left by an older app version.
+            db.session.commit()
+        self.post(f'/user/reserve_manual/{self.first_spot}', vehicle_number='AB 12',
+                  mobile_number='9876543210')
+        with self.app.app_context():
+            self.assertEqual(Reservation.query.count(), 2)
+
     def test_signup_and_change_password(self):
         self.assertEqual(self.client.get('/register').status_code, 200)
         self.assertEqual(self.post('/register', name='New Driver', username='new-driver',
