@@ -1,33 +1,43 @@
-from flask import Flask, redirect, session, render_template, flash
-from models.User import db, User
-from models.ParkingLot import ParkingLot
-from controllers.auth import auth_frame
+import os
+import secrets
+
+from flask import Flask, redirect, url_for
+
 from controllers.admin import admin_frame
+from controllers.auth import auth_frame
 from controllers.user import user_frame
+from models import db
 
-app = Flask(__name__)
-app.secret_key = 'super-secret-key-ig'
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///parking.db'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-db.init_app(app)
+def create_app(config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get('PARKING_SECRET_KEY') or secrets.token_hex(32),
+        SQLALCHEMY_DATABASE_URI='sqlite:///parking.db',
+        SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE='Lax',
+        SESSION_COOKIE_SECURE=os.environ.get('PARKING_SECURE_COOKIES') == '1',
+    )
+    if config:
+        app.config.update(config)
 
-app.register_blueprint(auth_frame, url_prefix='/')
-app.register_blueprint(admin_frame)
-app.register_blueprint(user_frame)
-@app.before_request
-def create_tables():
+    db.init_app(app)
+    app.register_blueprint(auth_frame)
+    app.register_blueprint(admin_frame)
+    app.register_blueprint(user_frame)
+
+    @app.get('/')
+    def index():
+        return redirect(url_for('auth.login'))
+
     with app.app_context():
         db.create_all()
-        admin = User.query.filter_by(username='admin').first()
-        if not admin:
-            default_admin = User(username='admin', password='admin', name='Administrator', role='admin')
-            db.session.add(default_admin)
-            db.session.commit()
 
-@app.route('/')
-def index():
-    return redirect('/login')
+    return app
+
+
+app = create_app()
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()
