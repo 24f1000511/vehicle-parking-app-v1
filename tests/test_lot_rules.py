@@ -38,3 +38,9 @@ class LotRulesTests(unittest.TestCase):
     def test_protected_spot_stays_on_a_surviving_floor(self):
         with self.assertRaises(ValueError):
             plan_existing_spots(3, 1, [(1, 2, True)])
+
+    def test_resize_keeps_at_least_one_space_on_every_floor(self):
+        protected = [(1, 1, True), (2, 1, True)]
+        with self.assertRaises(ValueError):
+            plan_existing_spots(2, 2, protected)
+        self.assertEqual(set(plan_existing_spots(3, 2, protected).values()), {1, 2})

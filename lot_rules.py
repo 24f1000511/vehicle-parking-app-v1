@@ -46,12 +46,19 @@ def plan_existing_spots(capacity, floors, existing):
         raise ValueError('This change would remove a reserved, maintained, or historically used spot.')
 
     used = Counter(kept.values())
+    empty_floors = sum(not used[floor] for floor in targets)
+    if len(kept) + empty_floors > capacity:
+        raise ValueError('Keep enough capacity for at least one spot on every floor.')
+
     pending = []
     for number, floor, protected in sorted(existing):
         if protected:
             continue
-        if len(kept) < capacity and used[floor] < targets[floor]:
+        # Keep a free spot in place only if there is still room for empty floors.
+        fits = len(kept) + empty_floors < capacity or used[floor] == 0
+        if fits and used[floor] < targets[floor]:
             kept[number] = floor
+            empty_floors -= not used[floor]
             used[floor] += 1
         else:
             pending.append(number)
