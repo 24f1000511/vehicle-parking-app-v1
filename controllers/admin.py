@@ -147,11 +147,17 @@ def spot_details(spot_id):
 @admin_frame.route('/delete_lot/<int:lot_id>', methods=['POST'])
 @admin_required
 def delete_lot(lot_id):
-    lot = ParkingLot.query.get_or_404(lot_id)
-    db.session.delete(lot)
-    db.session.commit()
-    flash('Parking lot deleted successfully!')
+    begin_parking_write()
+    lot = db.get_or_404(ParkingLot, lot_id)
+    has_history = Reservation.query.join(ParkingSpot).filter(ParkingSpot.lot_id == lot.id).first()
+    if has_history:
+        flash('Lots with reservation history cannot be deleted. Mark their spots out of service instead.', 'error')
+    else:
+        db.session.delete(lot)
+        db.session.commit()
+        flash('Parking lot deleted.', 'success')
     return redirect(url_for('admin.admin_dashboard'))
+
 
 @admin_frame.route('/users')
 @admin_required
