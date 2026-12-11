@@ -1096,3 +1096,65 @@ img {
     color: var(--muted);
     font-size: .86rem;
 }
+
+
+.table-panel {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.table-scroll {
+    overflow-x: auto;
+    border-radius: inherit;
+}
+
+.record-table {
+    width: 100%;
+    min-width: 37rem;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.record-table th, .record-table td {
+    padding: .75rem .95rem;
+    border-bottom: 1px solid var(--border);
+    font-size: .9rem;
+    vertical-align: middle;
+}
+
+.record-table thead {
+    color: #374f60;
+    background: #edf3f6;
+}
+
+.record-table thead th {
+    font-size: .82rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.record-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.record-table tbody tr:hover {
+    background: #f6fbfa;
+}
+
+.record-table small, .date-time small {
+    display: block;
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 500;
+}
+
+.record-table a {
+    font-weight: 700;
+}
+
+.date-time, .table-number {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
