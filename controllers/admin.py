@@ -6,6 +6,8 @@ from models.Reservation import Reservation
 from datetime import datetime, timedelta
 from functools import wraps
 
+from sqlalchemy import func
+
 from controllers.transactions import begin_parking_write
 from lot_rules import desired_floors, parse_lot_details, plan_existing_spots
 
@@ -23,12 +25,33 @@ def admin_required(f):
 @admin_frame.route('/')
 @admin_required
 def admin_dashboard():
-    lots = ParkingLot.query.all()
-    users = User.query.all()
+    lots = ParkingLot.query.order_by(func.lower(ParkingLot.prime_location_name), ParkingLot.id).all()
+    users = User.query.order_by(func.lower(User.name), User.id).all()
+    active_by_user = {}
+    for reservation in Reservation.query.filter_by(release_time=None).order_by(Reservation.id.desc()):
+        active_by_user.setdefault(reservation.user_id, reservation.spot)
     for user in users:
-        active = next((r for r in user.reservations if r.release_time is None), None)
-        user.active_spot = active.spot if active else None
-    return render_template('admin_dashboard.html', lots=lots, users=users)
+        user.active_spot = active_by_user.get(user.id)
+
+    grouped = db.session.query(
+        ParkingSpot.lot_id, ParkingSpot.status, func.count(ParkingSpot.id)
+    ).group_by(ParkingSpot.lot_id, ParkingSpot.status)
+    by_lot = {}
+    for lot_id, status, count in grouped:
+        by_lot.setdefault(lot_id, {})[status] = count
+
+    overview = dict(lots=len(lots), spots=0, available=0, reserved=0, maintenance=0)
+    for lot in lots:
+        counts = by_lot.get(lot.id, {})
+        lot.available_spots = counts.get('A', 0)
+        lot.reserved_spots = counts.get('R', 0)
+        lot.maintenance_spots = counts.get('M', 0)
+        overview['spots'] += sum(counts.values())
+        overview['available'] += lot.available_spots
+        overview['reserved'] += lot.reserved_spots
+        overview['maintenance'] += lot.maintenance_spots
+    return render_template('admin_dashboard.html', lots=lots, users=users, overview=overview)
+
 
 @admin_frame.route('/add_parking_lot', methods=['GET', 'POST'])
 @admin_required
