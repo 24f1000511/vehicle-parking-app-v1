@@ -6,6 +6,8 @@ from models.Reservation import Reservation
 from datetime import datetime, timedelta
 from functools import wraps
 
+from lot_rules import desired_floors, parse_lot_details
+
 admin_frame = Blueprint('admin', __name__, url_prefix='/admin')
 
 def admin_required(f):
@@ -31,46 +33,22 @@ def admin_dashboard():
 @admin_required
 def add_parking_lot():
     if request.method == 'POST':
-        prime_location_name = request.form['prime_location_name'].strip()
-        address = request.form['address'].strip()
-        pin_code = request.form['pin_code'].strip()
-        price = float(request.form['price'])
-        max_spots = int(request.form['max_spots'])
-        num_floors = int(request.form['num_floors'])
-        premium = 'premium' in request.form
+        try:
+            details = parse_lot_details(request.form)
+        except ValueError as error:
+            flash(str(error), 'error')
+            return render_template('add_parking_lot.html', form_values=request.form), 400
 
-        new_lot = ParkingLot(
-            prime_location_name=prime_location_name,
-            address=address,
-            pin_code=pin_code,
-            price=price,
-            max_spots=max_spots,
-            num_floors=num_floors,
-            premium=premium
-        )
-        db.session.add(new_lot)
+        lot = ParkingLot(**details)
+        for number, floor in desired_floors(lot.max_spots, lot.num_floors).items():
+            lot.spots.append(ParkingSpot(spot_number=number, floor=floor, premium=lot.premium))
+        db.session.add(lot)
         db.session.commit()
-
-        current_spot_number = 1
-        spots_per_floor = max_spots // num_floors
-        remaining = max_spots % num_floors
-
-        for floor in range(1, num_floors + 1):
-            count = spots_per_floor + (1 if floor <= remaining else 0)
-            for _ in range(count):
-                db.session.add(ParkingSpot(
-                    lot_id=new_lot.id,
-                    floor=floor,
-                    spot_number=current_spot_number,
-                    premium=premium
-                ))
-                current_spot_number += 1
-
-        db.session.commit()
-        flash('Parking lot added and spots auto-generated!')
+        flash('Parking lot and spots created.', 'success')
         return redirect(url_for('admin.admin_dashboard'))
 
     return render_template('add_parking_lot.html')
+
 
 @admin_frame.route('/edit_lot/<int:lot_id>', methods=['GET', 'POST'])
 @admin_required
