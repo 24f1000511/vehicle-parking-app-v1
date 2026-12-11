@@ -1,32 +1,72 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Spots - Parking App</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-</head>
-<body>
-    <div class="navbar">
-        <div class="logo_box">Parking App</div>
-        <div class="navbar-center">
-            <a class="nav_link" href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
-        </div>
-        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
-    </div>
+{% extends "base.html" %}
+{% from "_components.html" import empty_state, lot_type, status_badge with context %}
+{% set active_page = 'admin.admin_dashboard' %}
+{% set selected_floor = selected_floor|default(0) %}
+{% set selected_status = selected_status|default('all') %}
 
-    <div class="page_wrapper">
-        <h2>Parking Spots - {{ lot.prime_location_name }}</h2>
-        <div class="grid_parking">
-            {% for spot in spots %}
-                <a class="spot_box {% if spot.status == 'A' %}available{% else %}occupied{% endif %}"
-                   href="{{ url_for('admin.spot_details', spot_id=spot.id) }}">
-                    Spot {{ spot.spot_number }}<br>Floor: {{ spot.floor }}
-                </a>
-            {% endfor %}
-        </div>
-        <a href="{{ url_for('admin.admin_dashboard') }}" class="back_link">← Back to Admin Dashboard</a>
-    </div>
-</body>
-</html>
+{% block title %}Spots at {{ lot.prime_location_name }} · Parking App{% endblock %}
 
+{% block content %}
+    <a class="back-link" href="{{ url_for('admin.admin_dashboard') }}">← Parking overview</a>
+    <header class="page-header">
+        <div>
+            {{ lot_type(lot.premium) }}
+            <h1>{{ lot.prime_location_name }}</h1>
+            <p>{{ lot.address }} {{ lot.pin_code }}</p>
+        </div>
+        <a class="button button-secondary" href="{{ url_for('admin.edit_lot', lot_id=lot.id) }}">Edit parking lot</a>
+    </header>
+
+    <form class="panel filter-form" method="get" action="{{ url_for('admin.view_spots', lot_id=lot.id) }}">
+        <div class="field">
+            <label for="floor">Floor</label>
+            <select name="floor" id="floor">
+                <option value="0"{% if not selected_floor %} selected{% endif %}>All floors</option>
+                {% for floor in range(1, lot.num_floors + 1) %}
+                    <option value="{{ floor }}"{% if selected_floor == floor %} selected{% endif %}>Floor {{ floor }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="status">Status</label>
+            <select name="status" id="status">
+                <option value="all"{% if selected_status == 'all' %} selected{% endif %}>All statuses</option>
+                <option value="A"{% if selected_status == 'A' %} selected{% endif %}>Available</option>
+                <option value="R"{% if selected_status == 'R' %} selected{% endif %}>Reserved</option>
+                <option value="M"{% if selected_status == 'M' %} selected{% endif %}>Maintenance</option>
+            </select>
+        </div>
+        <div class="button-row">
+            <button class="button" type="submit">Apply</button>
+            {% if selected_floor or selected_status != 'all' %}
+                <a class="button button-secondary" href="{{ url_for('admin.view_spots', lot_id=lot.id) }}">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <section class="section" aria-labelledby="spots-title">
+        <div class="section-header">
+            <h2 id="spots-title">Parking spots</h2>
+            <p class="result-count">{{ spots|length }} {{ 'spot' if spots|length == 1 else 'spots' }}</p>
+        </div>
+        {% for floor, floor_spots in spots|groupby('floor') %}
+            <section class="spot-floor" aria-labelledby="floor-{{ floor }}">
+                <h3 id="floor-{{ floor }}">Floor {{ floor }}</h3>
+                <div class="spot-grid">
+                    {% for spot in floor_spots|sort(attribute='spot_number') %}
+                        <a class="spot-card spot-link" href="{{ url_for('admin.spot_details', spot_id=spot.id) }}">
+                            {{ status_badge(spot.status) }}
+                            <span class="spot-number">Spot {{ spot.spot_number }} <span aria-hidden="true">→</span></span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+        {% else %}
+            {% if selected_floor or selected_status != 'all' %}
+                {{ empty_state('No matching spots', 'Clear the filters to see the full lot.', 'Clear filters', url_for('admin.view_spots', lot_id=lot.id)) }}
+            {% else %}
+                {{ empty_state('No parking spots', 'This lot has no configured spots.') }}
+            {% endif %}
+        {% endfor %}
+    </section>
+{% endblock %}

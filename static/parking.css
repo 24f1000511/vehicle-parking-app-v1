@@ -1037,3 +1037,25 @@ img {
 .lot-premium {
     align-self: end;
 }
+
+
+.spot-link {
+    text-decoration: none;
+}
+
+.spot-link:hover {
+    border-color: #92b8b2;
+    background: #f9fdfa;
+}
+
+.spot-link .spot-number {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: .3rem;
+}
+
+.spot-link .spot-number span {
+    color: var(--teal);
+}
