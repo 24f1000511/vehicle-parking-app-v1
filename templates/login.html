@@ -1,42 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Parking App - Login</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='login_styles.css') }}">
-</head>
-<body>
-    <div class="top_bar">
-        <div class="logo_box">Parking App</div>
-        <a href="{{ url_for('auth.logout') }}" class="logout_link">Logout</a>
-    </div>
+{% extends "_auth.html" %}
+{% from "_components.html" import csrf_field, field with context %}
 
-    <div class="main_content">
-        <div class="container">
-            <h1>Parking App</h1>
-            <h2>Login</h2>
-            <form method="POST" action="/login">
-                <label for="user">Username</label>
-                <input type="text" name="username" id="user" required>
+{% block title %}Sign in · Parking App{% endblock %}
 
-                <label for="pass">Password</label>
-                <input type="password" name="password" id="pass" required>
+{% block auth_content %}
+    <h1 id="auth-title">Sign in</h1>
+    <p class="muted">Access your parking account.</p>
 
-                <button type="submit">Login</button>
+    {% if error %}<p class="flash flash-error" role="alert">{{ error }}</p>{% endif %}
 
-                <div class="link">
-                    <p>New user? <a href="/register">Register Here</a></p>
-                </div>
+    <form class="form-stack auth-form" method="post" action="{{ url_for('auth.login') }}">
+        {{ csrf_field() }}
+        {{ field('username', 'Username', value=request.form.get('username', ''), autocomplete='username') }}
+        {{ field('password', 'Password', type='password', autocomplete='current-password') }}
+        <button type="submit" class="button">Sign in</button>
+    </form>
 
-                {% if error %}
-                    <div class="alert">{{ error }}</div>
-                {% endif %}
-            </form>
-        </div>
-
-        <div class="image_box">
-            <img src="{{ url_for('static', filename='parking.jpg') }}" alt="Parking Image">
-        </div>
-    </div>
-</body>
-</html>
+    <p class="auth-switch">New to Parking App? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+{% endblock %}
