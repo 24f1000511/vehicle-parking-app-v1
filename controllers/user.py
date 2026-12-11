@@ -99,13 +99,16 @@ def reserve_manual(spot_id):
     return _reserve(spot.lot, spot)
 
 
-@user_frame.route('/release/<int:reservation_id>')
+@user_frame.post('/release/<int:reservation_id>')
 @login_required
 def release_spot(reservation_id):
-    reservation = Reservation.query.get_or_404(reservation_id)
+    begin_parking_write()
+    reservation = Reservation.query.filter_by(
+        id=reservation_id, user_id=session['user_id']
+    ).first_or_404()
 
-    if reservation.user_id != session['user_id'] or reservation.release_time is not None:
-        flash("Invalid reservation release request.")
+    if reservation.release_time is not None:
+        flash('This reservation is already closed.', 'info')
         return redirect(url_for('user.user_dashboard'))
 
     reservation.release_time = datetime.now()
@@ -136,7 +139,7 @@ def release_spot(reservation_id):
     if charge.fine:
         full_message += f"\nLate fee: ₹{charge.fine:.2f} after 36 hours."
 
-    flash(full_message)
+    flash(full_message, 'success')
     return redirect(url_for('user.parking_history'))
 
 @user_frame.route('/parking_history')
