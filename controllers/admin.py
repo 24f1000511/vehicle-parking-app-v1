@@ -162,7 +162,7 @@ def toggle_maintenance(spot_id):
 @admin_frame.route('/spot_details/<int:spot_id>')
 @admin_required
 def spot_details(spot_id):
-    spot = ParkingSpot.query.get_or_404(spot_id)
+    spot = db.get_or_404(ParkingSpot, spot_id)
     reservation = Reservation.query.filter_by(spot_id=spot.id, release_time=None).first()
     user = reservation.user if reservation else None
     return render_template('spot_details.html', spot=spot, user=user)
@@ -194,7 +194,7 @@ def user_list():
 @admin_frame.route('/user_history/<int:user_id>')
 @admin_required
 def user_history(user_id):
-    user = User.query.get_or_404(user_id)
+    user = db.get_or_404(User, user_id)
     history = Reservation.query.filter_by(user_id=user.id).order_by(Reservation.parking_time.desc()).all()
     return render_template('user_history.html', user=user, history=history)
 

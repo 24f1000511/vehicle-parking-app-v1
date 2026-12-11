@@ -92,9 +92,9 @@ def login():
     if request.method == 'POST':
         uname = request.form.get('username', '').strip()
         pword = request.form.get('password', '')
-        user = User.query.filter_by(username=uname).first() if 1 <= len(uname) <= 80 else None
+        user = User.query.filter_by(username=uname).first()
 
-        if user and len(pword) <= 128 and password_matches(user, pword):
+        if user and password_matches(user, pword):
             if not is_hashed(user.password):
                 user.password = generate_password_hash(pword)
                 db.session.commit()
@@ -125,7 +125,7 @@ def profile():
     if not user_id:
         return redirect(url_for('auth.login'))
 
-    user = User.query.get_or_404(user_id)
+    user = db.get_or_404(User, user_id)
     history = Reservation.query.filter_by(user_id=user.id).order_by(
         Reservation.parking_time.desc(), Reservation.id.desc()
     ).all()
@@ -157,7 +157,7 @@ def change_password():
     current = request.form.get('current_password', '')
     password = request.form.get('password', '')
     confirmation = request.form.get('confirm_password', '')
-    if len(current) > 128 or not password_matches(user, current):
+    if not password_matches(user, current):
         flash('Your current password is incorrect.', 'error')
     elif not valid_password(password):
         flash('The new password must contain 8–128 characters.', 'error')

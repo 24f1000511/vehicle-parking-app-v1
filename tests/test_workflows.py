@@ -148,3 +148,13 @@ class ParkingWorkflows(unittest.TestCase):
             self.assertEqual(ParkingLot.query.count(), 4)
             seeded = ParkingLot.query.filter_by(prime_location_name='Riverside Demo').one()
             self.assertEqual(len(seeded.spots), seeded.max_spots)
+
+    def test_legacy_accounts_keep_access_and_upgrade_password_storage(self):
+        username, password = 'u' * 90, 'p' * 140
+        with self.app.app_context():
+            db.session.add(User(username=username, name='Legacy Driver', password=password, role='user'))
+            db.session.commit()
+        self.sign_in(username, password)
+        self.assertEqual(self.client.get('/user/dashboard').status_code, 200)
+        with self.app.app_context():
+            self.assertNotEqual(User.query.filter_by(username=username).one().password, password)
