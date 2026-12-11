@@ -1236,3 +1236,68 @@ img {
     padding-bottom: 1rem;
     border-bottom: 1px solid var(--border);
 }
+
+
+.page-header h1 {
+    overflow-wrap: anywhere;
+}
+
+.chart-panel h2 {
+    margin-bottom: 1.15rem;
+}
+
+.chart-scroll {
+    max-height: 25rem;
+    overflow: auto;
+    padding: .2rem .45rem .2rem 0;
+}
+
+.chart-list {
+    display: grid;
+    gap: .8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chart-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: .25rem .7rem;
+    font-size: .88rem;
+}
+
+.chart-value {
+    color: var(--teal-deep);
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.chart-list meter {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: .74rem;
+    border: 0;
+    border-radius: 100px;
+}
+
+.chart-list meter::-webkit-meter-bar {
+    border: 0;
+    border-radius: 100px;
+    background: #e3edf0;
+}
+
+.chart-list meter::-webkit-meter-optimum-value {
+    border-radius: 100px;
+    background: #0a786a;
+}
+
+.chart-list meter::-moz-meter-bar {
+    border-radius: 100px;
+    background: #0a786a;
+}

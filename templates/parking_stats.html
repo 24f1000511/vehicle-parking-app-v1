@@ -1,140 +1,50 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Parking Stats</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        .chart_container h2 {
-            text-align: center;
-            margin-bottom: 30px;
-        }
+{% extends "base.html" %}
+{% from "_components.html" import empty_state with context %}
 
-        canvas {
-            margin: 0 auto;
-            max-height: 400px;
-        }
+{% macro bar_chart(id, heading, labels, values, empty_title, number_format=none) %}
+    <section class="panel chart-panel" aria-labelledby="{{ id }}">
+        <h2 id="{{ id }}">{{ heading }}</h2>
+        {% if labels and values %}
+            {% set maximum = [values|max, 1]|max %}
+            <div class="chart-scroll" role="region" aria-labelledby="{{ id }}" tabindex="0">
+                <ul class="chart-list">
+                    {% for label in labels %}
+                        {% set value = values[loop.index0] %}
+                        <li>
+                            <span class="chart-label">{{ label }}</span>
+                            <strong class="chart-value">{{ number_format|format(value) if number_format else value }}</strong>
+                            <meter min="0" max="{{ maximum }}" value="{{ [value, 0]|max }}" aria-hidden="true"></meter>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% else %}
+            {{ empty_state(empty_title) }}
+        {% endif %}
+    </section>
+{% endmacro %}
 
-        .back_link {
-            text-align: center;
-            margin-top: 30px;
-        }
-    </style>
-</head>
-<body>
-    <div class="navbar">
-        <div class="logo_box">Parking App</div>
-        <div class="navbar-center">
+{% block title %}Statistics · Parking App{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <div>
+            <h1>Parking statistics</h1>
             {% if role == 'admin' %}
-                <a class="nav_link" href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
+                <p>See how often drivers reserve spots and which lots they use most.</p>
             {% else %}
-                <a class="nav_link" href="{{ url_for('user.user_dashboard') }}">Dashboard</a>
+                <p>See how often you park and how long each reservation lasts.</p>
             {% endif %}
-            <a class="nav_link" href="{{ url_for('auth.profile') }}">Profile</a>
         </div>
-        <a class="logout_link" href="{{ url_for('auth.logout') }}">Logout</a>
-    </div>
+    </header>
 
-    <div class="page_wrapper">
-
+    <div class="panel-grid">
         {% if role == 'admin' %}
-            <div class="chart_container">
-                <h2>Daily Reservation Count (Last 7 Days)</h2>
-                <canvas id="reservationsChart"></canvas>
-            </div>
-
-            <div class="chart_container">
-                <h2>Top 5 Most Used Parking Lots</h2>
-                <canvas id="topLotsChart"></canvas>
-            </div>
-
+            {{ bar_chart('daily-reservations', 'Reservations in the last 7 days', reservations_by_day_labels, reservations_by_day_counts, 'No recent reservations') }}
+            {{ bar_chart('top-lots', 'Most-used parking lots', top_lots_labels, top_lots_counts, 'No lot activity yet') }}
         {% else %}
-            <div class="chart_container">
-                <h2>Parking Frequency by Day</h2>
-                <canvas id="userHistoryChart"></canvas>
-            </div>
-
-            <div class="chart_container">
-                <h2>Parking Duration (in hours)</h2>
-                <canvas id="durationChart"></canvas>
-            </div>
+            {{ bar_chart('parking-frequency', 'Reservations by date', user_history_dates, user_history_counts, 'No parking activity yet') }}
+            {{ bar_chart('parking-duration', 'Hours parked per reservation', user_duration_labels, user_duration_hours, 'No parking durations yet', '%.2f hours') }}
         {% endif %}
-
-        <div class="back_link">
-            <a href="{{ url_for('admin.admin_dashboard') if role == 'admin' else url_for('user.user_dashboard') }}">← Back to Dashboard</a>
-        </div>
-
     </div>
-
-    <script>
-        {% if role == 'admin' %}
-        new Chart(document.getElementById('reservationsChart'), {
-            type: 'bar',
-            data: {
-                labels: {{ reservations_by_day_labels|tojson|safe }},
-                datasets: [{
-                    label: 'Reservations',
-                    data: {{ reservations_by_day_counts|tojson|safe }},
-                    backgroundColor: '#3498db'
-                }]
-            },
-            options: {
-                responsive: true,
-                scales: { y: { beginAtZero: true } }
-            }
-        });
-
-        new Chart(document.getElementById('topLotsChart'), {
-            type: 'pie',
-            data: {
-                labels: {{ top_lots_labels|tojson|safe }},
-                datasets: [{
-                    label: 'Usage Count',
-                    data: {{ top_lots_counts|tojson|safe }},
-                    backgroundColor: ['#f39c12', '#1abc9c', '#9b59b6', '#e74c3c', '#2ecc71']
-                }]
-            },
-            options: {
-                responsive: true
-            }
-        });
-
-        {% else %}
-        new Chart(document.getElementById('userHistoryChart'), {
-            type: 'bar',
-            data: {
-                labels: {{ user_history_dates|tojson|safe }},
-                datasets: [{
-                    label: 'Reservations per Day',
-                    data: {{ user_history_counts|tojson|safe }},
-                    backgroundColor: '#8e44ad'
-                }]
-            },
-            options: {
-                responsive: true,
-                scales: { y: { beginAtZero: true } }
-            }
-        });
-
-        new Chart(document.getElementById('durationChart'), {
-            type: 'line',
-            data: {
-                labels: {{ user_duration_labels|tojson|safe }},
-                datasets: [{
-                    label: 'Duration (Hours)',
-                    data: {{ user_duration_hours|tojson|safe }},
-                    borderColor: '#27ae60',
-                    backgroundColor: 'rgba(39,174,96,0.2)',
-                    tension: 0.3
-                }]
-            },
-            options: {
-                responsive: true,
-                scales: { y: { beginAtZero: true } }
-            }
-        });
-        {% endif %}
-    </script>
-</body>
-</html>
+{% endblock %}
