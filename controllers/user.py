@@ -2,6 +2,8 @@ import re
 
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 
+from sqlalchemy import func, or_
+
 from controllers.transactions import begin_parking_write
 from models.ParkingLot import ParkingLot
 from models.ParkingSpot import ParkingSpot
@@ -22,14 +24,52 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+def _listed_lots(query='', kind='all', available=False, sort='name'):
+    availability = db.session.query(
+        ParkingSpot.lot_id, func.count(ParkingSpot.id).label('available')
+    ).filter_by(status='A').group_by(ParkingSpot.lot_id).subquery()
+    open_spots = func.coalesce(availability.c.available, 0)
+    lots = db.session.query(ParkingLot, open_spots).outerjoin(
+        availability, ParkingLot.id == availability.c.lot_id
+    )
+    if query:
+        lots = lots.filter(or_(
+            ParkingLot.prime_location_name.icontains(query, autoescape=True),
+            ParkingLot.address.icontains(query, autoescape=True),
+            ParkingLot.pin_code.icontains(query, autoescape=True),
+        ))
+    if kind == 'premium':
+        lots = lots.filter(ParkingLot.premium.is_(True))
+    elif kind == 'standard':
+        lots = lots.filter(ParkingLot.premium.is_not(True))
+    if available:
+        lots = lots.filter(open_spots > 0)
+    if sort == 'price':
+        lots = lots.order_by(ParkingLot.price)
+    elif sort == 'availability':
+        lots = lots.order_by(open_spots.desc())
+    lots = lots.order_by(func.lower(ParkingLot.prime_location_name), ParkingLot.id)
+
+    result = []
+    for lot, available_spots in lots.all():
+        lot.available_spots = available_spots
+        result.append(lot)
+    return result
+
+
 @user_frame.route('/dashboard')
 @login_required
 def user_dashboard():
-    lots = ParkingLot.query.all()
+    query = request.args.get('q', '').strip()[:100]
+    kind = request.args.get('kind', 'all')
+    if kind not in ('all', 'standard', 'premium'):
+        kind = 'all'
+    sort = request.args.get('sort', 'name')
+    if sort not in ('name', 'price', 'availability'):
+        sort = 'name'
+    available = request.args.get('available') == '1'
+    lots = _listed_lots(query, kind, available, sort)
     active = Reservation.query.filter_by(user_id=session['user_id'], release_time=None).first()
-
-    for lot in lots:
-        lot.available_spots = sum(1 for spot in lot.spots if spot.status == 'A')
 
     current_cost = 0
     if active:
@@ -38,15 +78,21 @@ def user_dashboard():
             elapsed, active.cost_per_hour, premium=active.spot.lot.premium
         ).total
 
-    return render_template('user_dashboard.html', lots=lots, active=active, current_cost=current_cost)
+    return render_template(
+        'user_dashboard.html', lots=lots, active=active, current_cost=current_cost,
+        q=query, kind=kind, available=available, sort=sort,
+    )
 
 
 @user_frame.route('/lot/<int:lot_id>')
 @login_required
 def view_lot(lot_id):
-    lot = ParkingLot.query.get_or_404(lot_id)
-    spots = ParkingSpot.query.filter_by(lot_id=lot_id).all()
-    return render_template('view_lot.html', lot=lot, spots=spots)
+    lot = db.get_or_404(ParkingLot, lot_id)
+    spots = ParkingSpot.query.filter_by(lot_id=lot_id).order_by(
+        ParkingSpot.floor, ParkingSpot.spot_number
+    ).all()
+    active = Reservation.query.filter_by(user_id=session['user_id'], release_time=None).first()
+    return render_template('view_lot.html', lot=lot, spots=spots, active=active)
 
 def _reserve(lot, spot=None):
     vehicle = ' '.join(request.form.get('vehicle_number', '').upper().split())
@@ -163,13 +209,8 @@ def parking_history():
     history = query.order_by(Reservation.parking_time.desc()).all()
     return render_template('parking_history.html', history=history, selected_range=range_filter)
 
-@user_frame.route('/search')
+@user_frame.get('/search')
+@login_required
 def search():
-    if 'user_id' not in session:
-        flash('Login required.')
-        return redirect(url_for('auth.login'))
-
-    query = request.args.get('q', '').strip().lower()
-    lots = ParkingLot.query.filter(ParkingLot.prime_location_name.ilike(f"%{query}%")).all()
-
-    return render_template('user_search.html', query=query, lots=lots)
+    query = request.args.get('q', '').strip()[:100]
+    return render_template('user_search.html', query=query, lots=_listed_lots(query))
