@@ -1145,6 +1145,10 @@ img {
     border-radius: inherit;
 }
 
+.table-scroll:focus-visible, .chart-scroll:focus-visible {
+    outline-offset: -3px;
+}
+
 .record-table {
     width: 100%;
     min-width: 37rem;
@@ -1160,8 +1164,8 @@ img {
 }
 
 .record-table thead {
-    color: #374f60;
-    background: #edf3f6;
+    color: var(--teal-deep);
+    background: #edefe4;
 }
 
 .record-table thead th {
@@ -1174,8 +1178,12 @@ img {
     border-bottom: 0;
 }
 
+.record-table tbody tr:nth-child(even) {
+    background: #faf7ed;
+}
+
 .record-table tbody tr:hover {
-    background: #f6fbfa;
+    background: #eef3e8;
 }
 
 .record-table small, .date-time small {
@@ -1190,6 +1198,7 @@ img {
 }
 
 .date-time, .table-number {
+    font-family: var(--number-font);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
