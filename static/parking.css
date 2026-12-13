@@ -113,8 +113,10 @@ img {
 }
 
 .site-header {
-    color: #fff;
-    background: var(--navy);
+    border-top: 4px solid var(--teal);
+    border-bottom: 1px solid var(--border);
+    color: var(--ink);
+    background: var(--surface);
 }
 
 .site-header-inner {
@@ -129,7 +131,7 @@ img {
     flex: none;
     align-items: center;
     gap: .65rem;
-    color: #fff;
+    color: var(--ink);
     text-decoration: none;
 }
 
@@ -138,9 +140,11 @@ img {
     width: 2.1rem;
     height: 2.1rem;
     place-items: center;
-    border-radius: 9px;
-    color: var(--navy);
-    background: var(--mint);
+    border: 2px solid var(--teal);
+    border-radius: 6px;
+    color: var(--teal-deep);
+    background: #eef2e8;
+    font-family: var(--number-font);
     font-size: 1.15rem;
     font-weight: 850;
     letter-spacing: -.05em;
@@ -153,8 +157,15 @@ img {
 }
 
 .brand-name span {
-    color: #b4c8d2;
+    color: var(--muted);
     font-weight: 500;
+}
+
+.brand-role {
+    padding-inline-start: .65rem;
+    border-inline-start: 1px solid var(--border);
+    color: var(--muted);
+    font-size: .76rem;
 }
 
 .site-nav {
@@ -170,8 +181,8 @@ img {
     min-height: 2.45rem;
     align-items: center;
     padding: .4rem .65rem;
-    border-radius: 8px;
-    color: #d2e1e8;
+    border-radius: 6px;
+    color: var(--muted);
     font-size: .87rem;
     font-weight: 650;
     text-decoration: none;
@@ -179,13 +190,14 @@ img {
 }
 
 .nav-link:hover {
-    color: #fff;
-    background: #213c4d;
+    color: var(--ink);
+    background: var(--paper);
 }
 
 .nav-link[aria-current="page"] {
-    color: var(--mint);
-    background: #244657;
+    color: var(--teal-deep);
+    background: var(--mint);
+    box-shadow: inset 0 -2px var(--teal);
 }
 
 .sign-out {
@@ -350,14 +362,15 @@ img {
 
 .button-quiet {
     min-height: 2.45rem;
-    border-color: #4a6573;
-    color: #fff;
+    border-color: var(--border);
+    color: var(--teal-deep);
     background: transparent;
     font-size: .85rem;
 }
 
 .button-quiet:hover {
-    background: #244657;
+    color: var(--teal-deep);
+    background: var(--mint);
 }
 
 .button-danger {
@@ -592,6 +605,10 @@ img {
 
     .site-nav {
         margin-inline: -.35rem;
+    }
+
+    .brand-role {
+        display: none;
     }
 
     .nav-link {
