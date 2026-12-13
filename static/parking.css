@@ -1308,6 +1308,35 @@ img {
     overflow-wrap: anywhere;
 }
 
+.stats-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: .9rem 1.5rem;
+    margin-bottom: 1.15rem;
+    border-left: 4px solid var(--teal);
+    background: #edf0e5;
+}
+
+.stats-summary dt {
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 650;
+}
+
+.stats-summary dd {
+    margin: .25rem 0 0;
+    font: 700 clamp(1.2rem, 3vw, 1.65rem) var(--number-font);
+    overflow-wrap: anywhere;
+}
+
+.stats-summary .stats-text {
+    font-family: inherit;
+}
+
+.stats-summary small {
+    font: .9rem "Segoe UI", system-ui, sans-serif;
+}
+
 .chart-panel h2 {
     margin-bottom: 1.15rem;
 }
@@ -1336,6 +1365,7 @@ img {
 
 .chart-value {
     color: var(--teal-deep);
+    font-family: var(--number-font);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1349,21 +1379,21 @@ img {
     width: 100%;
     height: .74rem;
     border: 0;
-    border-radius: 100px;
+    border-radius: 3px;
 }
 
 .chart-list meter::-webkit-meter-bar {
-    border: 0;
-    border-radius: 100px;
-    background: #e3edf0;
+    border: 1px solid #d6d9cd;
+    border-radius: 3px;
+    background: #eceee5;
 }
 
 .chart-list meter::-webkit-meter-optimum-value {
-    border-radius: 100px;
-    background: #0a786a;
+    border-radius: 2px;
+    background: #47846d;
 }
 
 .chart-list meter::-moz-meter-bar {
-    border-radius: 100px;
-    background: #0a786a;
+    border-radius: 2px;
+    background: #47846d;
 }
