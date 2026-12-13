@@ -69,7 +69,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: end;
-    gap: 1rem 1.50rem;
+    gap: 1rem 1.5rem;
     padding-top: 1rem;
     border-top: 1px dashed var(--border);
 }
@@ -103,6 +103,103 @@
     align-items: center;
     font-size: .87rem;
     font-weight: 700;
+}
+
+.driver-lot-card {
+    --driver-lot-inset: clamp(1.05rem, 2.6vw, 1.6rem);
+    position: relative;
+    gap: .95rem;
+    padding: var(--driver-lot-inset);
+    border-top: .2rem solid #6d8b7b;
+}
+
+.driver-lot-premium {
+    border-top-color: #a57d3d;
+}
+
+.driver-lot-card .lot-mark {
+    border-color: #b7c9bb;
+    border-radius: .32rem;
+    color: #28594e;
+    background: #e0ece0;
+}
+
+.driver-lot-card h3 {
+    font-family: Georgia, serif;
+    font-size: clamp(1.34rem, 2.4vw, 1.66rem);
+    font-weight: 600;
+    letter-spacing: -.025em;
+}
+
+.driver-lot-facts {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .9rem;
+    margin: auto calc(-1 * var(--driver-lot-inset)) 0;
+    padding: .85rem var(--driver-lot-inset);
+    border-block: 1px dashed var(--border);
+    background: #f3f0e4;
+}
+
+.driver-lot-facts .lot-price,
+.driver-lot-facts strong {
+    font-family: ui-monospace, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.driver-lot-facts .lot-price {
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.driver-lot-facts .lot-price small {
+    display: block;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: .76rem;
+    line-height: 1.3;
+}
+
+.driver-lot-facts .lot-capacity {
+    justify-items: start;
+    gap: .2rem;
+}
+
+.driver-lot-facts .lot-capacity p {
+    margin: 0;
+}
+
+.driver-lot-facts strong {
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+.driver-lot-open strong {
+    color: #28594e;
+}
+
+.driver-lot-facts meter::-webkit-meter-bar {
+    background: #e4ddd0;
+}
+
+.driver-lot-facts meter::-webkit-meter-optimum-value {
+    background: #4f7d65;
+}
+
+.driver-lot-facts meter::-moz-meter-bar {
+    background: #4f7d65;
+}
+
+.driver-lot-card .lot-card-action {
+    border-color: #a8bdac;
+    color: #28594e;
+    background: transparent;
+}
+
+.driver-lot-card .lot-card-action:hover {
+    background: #e0ece0;
 }
 
 @media (max-width: 42rem) {
