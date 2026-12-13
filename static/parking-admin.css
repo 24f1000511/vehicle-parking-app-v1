@@ -307,3 +307,48 @@
     margin-left: auto;
     color: var(--admin-green);
 }
+
+.admin-spot-detail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+    gap: 1rem;
+}
+
+.admin-spot-ticket {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--admin-line);
+    border-radius: 5px;
+    background: var(--admin-paper);
+}
+
+.admin-spot-ticket header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem 1rem;
+    padding: 1.05rem 1.25rem;
+    color: var(--admin-paper);
+    background: var(--admin-spruce);
+}
+
+.admin-spot-ticket h1 {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: anywhere;
+}
+
+.admin-spot-data {
+    padding: 1rem 1.25rem;
+    border-top: 1px dashed var(--admin-line);
+}
+
+.admin-maintenance {
+    border: 1px solid var(--admin-line);
+    border-left: 4px solid #a87839;
+    border-radius: 5px;
+    background: var(--admin-paper);
+    box-shadow: none;
+}

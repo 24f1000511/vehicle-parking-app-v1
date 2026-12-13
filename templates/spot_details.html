@@ -6,27 +6,22 @@
 
 {% block content %}
     <a class="back-link" href="{{ url_for('admin.view_spots', lot_id=spot.lot_id) }}">← All spots at {{ spot.lot.prime_location_name }}</a>
-    <header class="page-header">
-        <div>
-            <h1>Spot {{ spot.spot_number }}</h1>
-            <p>{{ spot.lot.prime_location_name }} · Floor {{ spot.floor }}</p>
-        </div>
-        {{ status_badge(spot.status) }}
-    </header>
-
-    <div class="panel-grid">
-        <section class="panel" aria-labelledby="spot-details">
-            <h2 id="spot-details">Spot details</h2>
-            <dl class="data-pairs">
+    <div class="admin-spot-detail">
+        <section class="admin-spot-ticket" aria-labelledby="spot-details">
+            <header>
+                <h1 id="spot-details">Spot <span class="admin-number">{{ spot.spot_number }}</span></h1>
+                {{ status_badge(spot.status) }}
+            </header>
+            <dl class="data-pairs admin-spot-data">
                 <div><dt>Location</dt><dd>{{ spot.lot.prime_location_name }}</dd></div>
-                <div><dt>Floor</dt><dd>{{ spot.floor }}</dd></div>
+                <div><dt>Floor</dt><dd class="admin-number">{{ spot.floor }}</dd></div>
                 {% if user %}
                     <div><dt>Reserved by</dt><dd><a href="{{ url_for('admin.user_history', user_id=user.id) }}">{{ user.name }}</a></dd></div>
                 {% endif %}
             </dl>
         </section>
 
-        <section class="panel" aria-labelledby="maintenance">
+        <section class="panel admin-maintenance" aria-labelledby="maintenance">
             <h2 id="maintenance">Maintenance</h2>
             {% if spot.status in ('A', 'M') %}
                 {% if spot.status == 'A' %}
