@@ -352,3 +352,76 @@
     background: var(--admin-paper);
     box-shadow: none;
 }
+
+.admin-editor-heading,
+.admin-editor {
+    max-width: 47rem;
+}
+
+.admin-editor {
+    border: 1px solid var(--admin-line);
+    border-top: 4px solid var(--admin-green);
+    border-radius: 5px;
+    background: var(--admin-paper);
+}
+
+.admin-editor-section {
+    min-width: 0;
+    margin: 1rem 0 1.25rem;
+    padding: .4rem clamp(1rem, 3vw, 1.5rem) 0;
+    border: 0;
+}
+
+.admin-editor-section legend {
+    float: inline-start;
+    width: 100%;
+    margin-bottom: .85rem;
+    padding: .3rem 0 .7rem;
+    border-bottom: 1px solid var(--admin-line);
+    color: var(--admin-spruce);
+    font-family: Georgia, serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.admin-location-fields {
+    align-items: end;
+}
+
+.admin-editor-section > .form-grid {
+    clear: both;
+}
+
+.admin-editor input[type="number"],
+.admin-editor input[name="pin_code"] {
+    font-family: var(--admin-mono);
+}
+
+.admin-editor-hint {
+    margin: -.55rem 0 0;
+    color: var(--muted);
+    font-size: .83rem;
+}
+
+.admin-editor-premium {
+    width: 100%;
+    align-self: end;
+    padding-inline: .75rem;
+    border: 1px solid #cadacb;
+    border-radius: 4px;
+    background: var(--admin-mint);
+    cursor: pointer;
+}
+
+.admin-editor-actions {
+    padding: 1rem clamp(1rem, 3vw, 1.5rem);
+    border-top: 1px dashed var(--admin-line);
+    background: #f4efe3;
+}
+
+@media (min-width: 38.01rem) {
+    .admin-location-fields {
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    }
+}
