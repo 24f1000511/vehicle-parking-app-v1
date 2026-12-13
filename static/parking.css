@@ -1266,10 +1266,41 @@ img {
     margin-bottom: 1rem;
 }
 
-.profile-details {
-    margin-bottom: 1.15rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--border);
+.account-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .7rem 1rem;
+    margin-bottom: 1.25rem;
+    border-left: 4px solid var(--teal);
+}
+
+.account-initial {
+    display: grid;
+    width: 2.8rem;
+    height: 2.8rem;
+    flex: none;
+    place-items: center;
+    border: 1px solid #b6cabb;
+    border-radius: 6px;
+    color: var(--teal-deep);
+    background: var(--mint);
+    font: 700 1.3rem var(--number-font);
+}
+
+.account-identity {
+    flex: 1 1 12rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.account-identity h2 {
+    margin-bottom: .15rem;
+}
+
+.account-username {
+    color: var(--muted);
+    font: .82rem var(--number-font);
 }
 
 

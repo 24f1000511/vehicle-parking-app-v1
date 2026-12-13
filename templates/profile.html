@@ -5,20 +5,25 @@
 {% block title %}Your profile · Parking App{% endblock %}
 
 {% block content %}
-    <header class="page-header">
+    <header class="page-header profile-header">
         <div>
             <h1>Your profile</h1>
             <p>Manage your account details and password.</p>
         </div>
     </header>
 
+    <section class="panel account-card" aria-label="Your account">
+        <span class="account-initial" aria-hidden="true">{{ (user.name or user.username or 'P')[:1]|upper }}</span>
+        <div class="account-identity">
+            <h2>{{ user.name or user.username }}</h2>
+            {% if user.username %}<p class="account-username">{{ user.username }}</p>{% endif %}
+        </div>
+        <span class="badge">{{ 'Operator' if user.role == 'admin' else 'Driver' }}</span>
+    </section>
+
     <div class="panel-grid">
         <section class="panel profile-panel" aria-labelledby="profile-details">
-            <h2 id="profile-details">Account details</h2>
-            <dl class="data-pairs profile-details">
-                <div><dt>Username</dt><dd>{{ user.username }}</dd></div>
-                <div><dt>Account role</dt><dd>{{ user.role|capitalize }}</dd></div>
-            </dl>
+            <h2 id="profile-details">Display name</h2>
             <form class="form-stack" method="post" action="{{ url_for('auth.edit_profile') }}">
                 {{ csrf_field() }}
                 {{ field('name', 'Display name', value=user.name, autocomplete='name', maxlength='100') }}
@@ -47,7 +52,11 @@
         {% if history %}
             {{ reservation_table(history, 'Your parking history', receipts=session.get('role') == 'user') }}
         {% else %}
-            {{ empty_state('No parking history yet') }}
+            {% if session.get('role') == 'user' %}
+                {{ empty_state('No parking history yet', 'Your visits will appear here.', 'Find a spot', url_for('user.user_dashboard')) }}
+            {% else %}
+                {{ empty_state('No parking history yet') }}
+            {% endif %}
         {% endif %}
     </section>
 {% endblock %}
