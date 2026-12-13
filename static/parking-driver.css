@@ -378,6 +378,112 @@
     overflow-wrap: anywhere;
 }
 
+.driver-receipt-tools,
+.driver-receipt {
+    max-width: 43rem;
+    margin-inline: auto;
+}
+
+.driver-receipt-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem 1rem;
+    margin-bottom: .8rem;
+}
+
+.driver-receipt-tools .back-link {
+    margin: 0;
+}
+
+.driver-receipt {
+    border-top: .28rem solid #28594e;
+}
+
+.driver-receipt-heading,
+.driver-receipt-identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem 1rem;
+}
+
+.driver-receipt-heading {
+    justify-content: space-between;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px dashed #a8b7a7;
+}
+
+.driver-receipt-heading h1 {
+    margin: 0 0 .22rem;
+    font-size: clamp(1.85rem, 5vw, 2.85rem);
+}
+
+.driver-receipt-heading p {
+    color: var(--muted);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: .92rem;
+}
+
+.driver-receipt-mark {
+    display: grid;
+    width: 2.65rem;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid #b7c9bb;
+    border-radius: .33rem;
+    color: #28594e;
+    background: #dbe9db;
+    font-size: 1.55rem;
+    font-weight: 750;
+}
+
+.driver-receipt .receipt-details {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.2rem), 1fr));
+    padding-block: 1rem;
+    border-bottom: 1px dashed #a8b7a7;
+}
+
+.driver-receipt .receipt-total {
+    margin-top: 1.15rem;
+    border: 1px solid #b7c9bb;
+    color: #173530;
+    background: #dbe9db;
+}
+
+.driver-receipt .receipt-total dd {
+    min-width: 0;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: clamp(1.3rem, 4vw, 1.85rem);
+    overflow-wrap: anywhere;
+}
+
+@media print {
+    .receipt-page .skip-link,
+    .driver-receipt-tools {
+        display: none;
+    }
+
+    .receipt-page .main-content {
+        width: 100%;
+        padding: 0;
+    }
+
+    .driver-receipt {
+        max-width: none;
+        padding: 0;
+        border: 0;
+        break-inside: avoid;
+    }
+
+    .driver-receipt .receipt-total {
+        border-color: #555;
+        color: #111;
+        background: transparent;
+    }
+}
+
 @media (max-width: 42rem) {
     .driver-history-scroll-note {
         display: block;
