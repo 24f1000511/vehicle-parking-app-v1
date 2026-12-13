@@ -4,14 +4,14 @@
 {% block title %}Search · Parking App{% endblock %}
 
 {% block content %}
-    <header class="page-header">
+    <header class="page-header admin-page-heading">
         <div>
             <h1>Search</h1>
             <p>Search by driver name, username, vehicle registration, location, address, or PIN code.</p>
         </div>
     </header>
 
-    <form class="panel filter-form search-form" method="get" action="{{ url_for('admin.search') }}" role="search">
+    <form class="panel filter-form admin-filter admin-search" method="get" action="{{ url_for('admin.search') }}" role="search">
         <div class="field field-grow">
             <label for="q">Search terms</label>
             <input type="search" name="q" id="q" value="{{ query or '' }}" maxlength="100" required>
@@ -21,18 +21,18 @@
 
     {% if query %}
         {% if users or lots %}
-            <div class="panel-grid section">
-                <section class="panel" aria-labelledby="search-users">
+            <div class="panel-grid section admin-search-results">
+                <section class="panel admin-result-panel" aria-labelledby="search-users">
                     <div class="section-header">
                         <h2 id="search-users">Users</h2>
-                        <p class="result-count">{{ users|length }} {{ 'result' if users|length == 1 else 'results' }}</p>
+                        <p class="admin-record-count"><span class="admin-number">{{ users|length }}</span> {{ 'result' if users|length == 1 else 'results' }}</p>
                     </div>
                     {% if users %}
                         <ul class="result-list">
                             {% for user in users %}
                                 <li>
                                     <div><strong>{{ user.name }}</strong><small>{{ user.username }}</small></div>
-                                    <a class="button button-secondary" href="{{ url_for('admin.user_history', user_id=user.id) }}" aria-label="View parking history for {{ user.name }}">History</a>
+                                    <a class="admin-result-link" href="{{ url_for('admin.user_history', user_id=user.id) }}" aria-label="View parking history for {{ user.name }}">History <span aria-hidden="true">→</span></a>
                                 </li>
                             {% endfor %}
                         </ul>
@@ -40,17 +40,17 @@
                         <p class="muted">No matching users.</p>
                     {% endif %}
                 </section>
-                <section class="panel" aria-labelledby="search-lots">
+                <section class="panel admin-result-panel" aria-labelledby="search-lots">
                     <div class="section-header">
                         <h2 id="search-lots">Parking lots</h2>
-                        <p class="result-count">{{ lots|length }} {{ 'result' if lots|length == 1 else 'results' }}</p>
+                        <p class="admin-record-count"><span class="admin-number">{{ lots|length }}</span> {{ 'result' if lots|length == 1 else 'results' }}</p>
                     </div>
                     {% if lots %}
                         <ul class="result-list">
                             {% for lot in lots %}
                                 <li>
-                                    <div><strong>{{ lot.prime_location_name }}</strong><small>{{ lot.address }}</small></div>
-                                    <a class="button button-secondary" href="{{ url_for('admin.view_spots', lot_id=lot.id) }}" aria-label="View spots at {{ lot.prime_location_name }}">View spots</a>
+                                    <div><strong>{{ lot.prime_location_name }}</strong><small>{{ lot.address }} {{ lot.pin_code }}</small></div>
+                                    <a class="admin-result-link" href="{{ url_for('admin.view_spots', lot_id=lot.id) }}" aria-label="View spots at {{ lot.prime_location_name }}">View spots <span aria-hidden="true">→</span></a>
                                 </li>
                             {% endfor %}
                         </ul>
