@@ -1,4 +1,5 @@
 {% from "_components.html" import csrf_field, nav_link with context %}
+{% set role = session.get('role') %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,8 +8,12 @@
     <meta name="theme-color" content="#f7f3e9">
     <title>{% block title %}Parking App{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='parking.css') }}">
+    {% if role == 'user' %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='parking-driver.css') }}">
+    {% elif role == 'admin' %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='parking-admin.css') }}">
+    {% endif %}
 </head>
-{% set role = session.get('role') %}
 {% set home_endpoint = 'admin.admin_dashboard' if role == 'admin' else 'user.user_dashboard' if role == 'user' else 'auth.login' %}
 {% set active_page = active_page|default(request.endpoint) %}
 <body class="{% block body_class %}{% endblock %}">
