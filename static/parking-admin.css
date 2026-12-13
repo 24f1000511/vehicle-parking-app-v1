@@ -465,3 +465,45 @@
     font-size: .9rem;
     font-weight: 700;
 }
+
+.admin-ledger.table-panel,
+.admin-ledger .table-panel {
+    border-color: var(--admin-line);
+    border-radius: 5px;
+    background: var(--admin-paper);
+    box-shadow: none;
+}
+
+.admin-ledger .record-table th,
+.admin-ledger .record-table td {
+    border-color: var(--admin-line);
+    overflow-wrap: anywhere;
+}
+
+.admin-ledger .record-table thead {
+    color: var(--admin-spruce);
+    background: #e7e1d1;
+}
+
+.admin-ledger .record-table tbody tr:nth-child(even) {
+    background: #faf6ec;
+}
+
+.admin-ledger .record-table tbody tr:hover,
+.admin-ledger .record-table tbody tr:focus-within {
+    background: #edf3e8;
+}
+
+.admin-ledger .table-number {
+    font-family: var(--admin-mono);
+}
+
+.admin-ledger .table-number,
+.admin-ledger .admin-amount-heading,
+.admin-history-ledger thead th:last-child {
+    text-align: right;
+}
+
+.admin-user-ledger .record-table {
+    min-width: 28rem;
+}
