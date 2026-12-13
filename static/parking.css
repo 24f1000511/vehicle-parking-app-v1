@@ -735,31 +735,6 @@ img {
 }
 
 
-.parking-hero {
-    min-height: 12rem;
-    display: grid;
-    align-content: center;
-}
-
-.active-reservation {
-    border-left: 4px solid var(--teal);
-}
-
-.active-reservation-body {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 1rem 1.5rem;
-}
-
-.active-reservation-body .data-pairs {
-    flex: 1 1 29rem;
-}
-
-.dashboard-filters {
-    margin-bottom: 1rem;
-}
-
 .result-count {
     flex: none;
     font-size: .88rem;
@@ -789,7 +764,7 @@ img {
     font-size: 1.22rem;
 }
 
-.lot-card-top, .lot-card-data {
+.lot-card-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -820,13 +795,6 @@ img {
     white-space: nowrap;
 }
 
-.lot-card-data {
-    flex-wrap: wrap;
-    margin-top: auto;
-    padding-top: .8rem;
-    border-top: 1px solid var(--border);
-}
-
 .lot-price {
     margin: 0;
     font-size: 1.24rem;
@@ -847,10 +815,6 @@ img {
     gap: .15rem;
     color: var(--muted);
     font-size: .8rem;
-}
-
-.capacity-free {
-    color: var(--teal-deep);
 }
 
 .lot-capacity meter {
