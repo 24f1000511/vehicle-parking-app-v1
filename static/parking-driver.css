@@ -328,7 +328,95 @@
     margin-top: .15rem;
 }
 
+.driver-history-header {
+    align-items: center;
+    padding: clamp(1.1rem, 3.5vw, 2rem);
+    border: 1px solid var(--border);
+    border-left: .3rem solid #a57d3d;
+    border-radius: var(--radius);
+    background: #eeeade;
+}
+
+.driver-history-header h1 {
+    margin-bottom: .45rem;
+}
+
+.driver-history-filters > .field {
+    min-width: min(100%, 10rem);
+}
+
+.driver-history-results .section-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .35rem 1rem;
+}
+
+.driver-history-results .section-header h2 {
+    margin-bottom: 0;
+}
+
+.driver-history-scroll-note {
+    display: none;
+}
+
+.driver-history-results .record-table thead {
+    color: #173530;
+    background: #dbe9db;
+}
+
+.driver-history-results .record-table tbody tr:nth-child(even) {
+    background: #f8f5eb;
+}
+
+.driver-history-results .record-table tbody tr:hover {
+    background: #eef3e8;
+}
+
+.driver-history-results :is(.record-table td:nth-child(2), .table-number) {
+    font-family: ui-monospace, Consolas, monospace;
+    overflow-wrap: anywhere;
+}
+
 @media (max-width: 42rem) {
+    .driver-history-scroll-note {
+        display: block;
+        margin-bottom: .45rem;
+        color: var(--muted);
+        font-size: .83rem;
+    }
+
+    .driver-history-results .record-table {
+        min-width: 40rem;
+    }
+
+    .driver-history-results .record-table tr > th:first-child {
+        position: sticky;
+        inset-inline-start: 0;
+        width: 7.65rem;
+        max-width: 7.65rem;
+        padding-left: .7rem;
+        border-right: 1px solid var(--border);
+        background: var(--surface);
+        overflow-wrap: anywhere;
+    }
+
+    .driver-history-results .record-table thead tr > th:first-child {
+        background: #dbe9db;
+    }
+
+    .driver-history-results .record-table tbody tr:nth-child(even) > th:first-child {
+        background: #f8f5eb;
+    }
+
+    .driver-history-results .record-table tbody tr:hover > th:first-child {
+        background: #eef3e8;
+    }
+
+    .driver-history-results .table-scroll {
+        scroll-padding-inline-start: 8rem;
+    }
+
     .driver-discovery {
         grid-template-columns: minmax(0, 1fr) auto;
         gap: .8rem;
@@ -364,6 +452,10 @@
     .driver-lot-rate .lot-price {
         margin: 0;
     }
+
+    .driver-history-header {
+        align-items: start;
+    }
 }
 
 @media (max-width: 27rem) {
@@ -387,5 +479,10 @@
     .driver-booking .filter-form > .field {
         flex-basis: 100%;
         max-width: none;
+    }
+
+    .driver-history-filters > .field {
+        flex-grow: 1;
+        min-width: min(100%, 8rem);
     }
 }

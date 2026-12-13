@@ -6,7 +6,7 @@
 {% block title %}Parking history · Parking App{% endblock %}
 
 {% block content %}
-    <header class="page-header">
+    <header class="page-header driver-history-header">
         <div>
             <h1>Parking history</h1>
             <p>Review past parking sessions and see receipts for completed reservations.</p>
@@ -14,7 +14,7 @@
         <a class="button button-secondary" href="{{ url_for('user.export_history', range=selected_range, status=selected_status) }}">Download CSV</a>
     </header>
 
-    <form class="panel filter-form" method="get" action="{{ url_for('user.parking_history') }}">
+    <form class="panel filter-form driver-history-filters" method="get" action="{{ url_for('user.parking_history') }}" aria-label="Filter parking history">
         <div class="field">
             <label for="range">Date range</label>
             <select name="range" id="range">
@@ -32,22 +32,23 @@
             </select>
         </div>
         <div class="button-row">
-            <button class="button" type="submit">Apply</button>
+            <button class="button" type="submit">Apply filters</button>
             {% if selected_range != 'all' or selected_status != 'all' %}
-                <a class="button button-secondary" href="{{ url_for('user.parking_history') }}">Clear</a>
+                <a class="driver-filter-reset" href="{{ url_for('user.parking_history') }}">Reset filters</a>
             {% endif %}
         </div>
     </form>
 
-    <section class="section" aria-labelledby="history-results">
+    <section class="section driver-history-results" aria-labelledby="history-results">
         <div class="section-header">
             <h2 id="history-results">Parking sessions</h2>
             <p class="result-count">{{ history|length }} {{ 'reservation' if history|length == 1 else 'reservations' }}</p>
         </div>
         {% if history %}
+            <p class="driver-history-scroll-note">Scroll the table to see release times, totals, and receipts.</p>
             {{ reservation_table(history, 'Your parking reservations', receipts=true) }}
         {% elif selected_range != 'all' or selected_status != 'all' %}
-            {{ empty_state('No matching reservations', 'Change the date range or status to see more reservations.') }}
+            {{ empty_state('No matching reservations', 'Change the date range or status to see more reservations.', 'Reset filters', url_for('user.parking_history')) }}
         {% else %}
             {{ empty_state('No parking history yet', 'Your reservations and receipts will appear here.', 'Find parking', url_for('user.user_dashboard')) }}
         {% endif %}
