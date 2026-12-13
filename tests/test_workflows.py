@@ -102,6 +102,16 @@ class ParkingWorkflows(unittest.TestCase):
             self.assertIsNotNone(db.session.get(ParkingLot, self.lot_id))
             self.assertIsNotNone(db.session.get(Reservation, reservation_id).spot)
 
+    def test_admin_counts_recorded_spots_when_legacy_capacity_differs(self):
+        with self.app.app_context():
+            db.session.add(ParkingSpot(lot_id=self.lot_id, spot_number=3))
+            db.session.commit()
+        self.sign_in('operator', 'admin-test')
+        overview = self.client.get('/admin/')
+        self.assertIn(b'3</strong> of <span class="admin-number">3</span> available', overview.data)
+        spots = self.client.get(f'/admin/view_spots/{self.lot_id}?status=A')
+        self.assertIn(b'Showing <span class="admin-number">3</span> spots', spots.data)
+
     def test_releasing_one_legacy_booking_does_not_free_a_shared_spot(self):
         self.sign_in()
         reservation_id = self.reserve()

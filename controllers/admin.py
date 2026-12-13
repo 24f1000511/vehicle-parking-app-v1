@@ -46,7 +46,8 @@ def admin_dashboard():
         lot.available_spots = counts.get('A', 0)
         lot.reserved_spots = counts.get('R', 0)
         lot.maintenance_spots = counts.get('M', 0)
-        overview['spots'] += sum(counts.values())
+        lot.current_spot_count = sum(counts.values())
+        overview['spots'] += lot.current_spot_count
         overview['available'] += lot.available_spots
         overview['reserved'] += lot.reserved_spots
         overview['maintenance'] += lot.maintenance_spots

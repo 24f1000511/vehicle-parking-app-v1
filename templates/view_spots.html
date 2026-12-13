@@ -47,7 +47,7 @@
     <section class="section" aria-labelledby="spots-title">
         <div class="section-header">
             <h2 id="spots-title">Parking spots</h2>
-            <p class="admin-record-count"><span class="admin-number">{{ spots|length }}</span> of <span class="admin-number">{{ lot.max_spots }}</span> spots</p>
+            <p class="admin-record-count">Showing <span class="admin-number">{{ spots|length }}</span> {{ 'spot' if spots|length == 1 else 'spots' }}</p>
         </div>
         {% for floor, floor_spots in spots|groupby('floor') %}
             <section class="admin-floor" aria-labelledby="floor-{{ floor }}">

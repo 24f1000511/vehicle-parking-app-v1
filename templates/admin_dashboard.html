@@ -49,13 +49,13 @@
                             <p class="admin-lot-rate"><strong class="admin-number">₹{{ '%.2f'|format(lot.price) }}</strong> / hour</p>
                         </div>
                         <div class="admin-lot-capacity">
-                            <p><strong class="admin-number">{{ lot.available_spots }}</strong> of <span class="admin-number">{{ lot.max_spots }}</span> available</p>
+                            <p><strong class="admin-number">{{ lot.available_spots }}</strong> of <span class="admin-number">{{ lot.current_spot_count }}</span> available</p>
                             <p class="muted">{{ lot.num_floors }} {{ 'floor' if lot.num_floors == 1 else 'floors' }}</p>
                             <div class="admin-capacity-bar" aria-hidden="true">
                                 <span class="admin-fill-available" style="--spots: {{ lot.available_spots }}"></span>
                                 <span class="admin-fill-reserved" style="--spots: {{ lot.reserved_spots }}"></span>
                                 <span class="admin-fill-maintenance" style="--spots: {{ lot.maintenance_spots }}"></span>
-                                <span style="--spots: {{ [0, lot.max_spots - lot.available_spots - lot.reserved_spots - lot.maintenance_spots]|max }}"></span>
+                                <span style="--spots: {{ lot.current_spot_count - lot.available_spots - lot.reserved_spots - lot.maintenance_spots }}"></span>
                             </div>
                         </div>
                         <div class="admin-lot-actions">
