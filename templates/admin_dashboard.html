@@ -4,25 +4,32 @@
 {% block title %}Parking overview · Parking App{% endblock %}
 
 {% block content %}
-    <section class="hero" aria-labelledby="overview-title">
-        <div class="page-header">
-            <div>
-                <h1 id="overview-title">Parking overview</h1>
-                <p>Manage parking lots, monitor spot availability, and review reservations.</p>
-            </div>
+    <section class="admin-overview" aria-labelledby="overview-title">
+        <div class="admin-overview-intro">
+            <h1 id="overview-title">Parking overview</h1>
+            <p>Manage your lots and see which spots are ready for drivers.</p>
             <a class="button button-light" href="{{ url_for('admin.add_parking_lot') }}"><span aria-hidden="true">+</span> Add parking lot</a>
         </div>
+        <section class="admin-capacity" aria-labelledby="capacity-title">
+            <div class="admin-capacity-heading">
+                <h2 id="capacity-title">Spot availability</h2>
+                <p><span class="admin-number">{{ overview.spots }}</span> spots across <span class="admin-number">{{ overview.lots }}</span> {{ 'lot' if overview.lots == 1 else 'lots' }}</p>
+            </div>
+            {% set other_spots = overview.spots - overview.available - overview.reserved - overview.maintenance %}
+            <div class="admin-capacity-bar" aria-hidden="true">
+                <span class="admin-fill-available" style="--spots: {{ overview.available }}"></span>
+                <span class="admin-fill-reserved" style="--spots: {{ overview.reserved }}"></span>
+                <span class="admin-fill-maintenance" style="--spots: {{ overview.maintenance }}"></span>
+                <span style="--spots: {{ other_spots }}"></span>
+            </div>
+            <dl class="admin-status-totals">
+                <div class="admin-count-available"><dt>Available</dt><dd>{{ overview.available }}</dd></div>
+                <div class="admin-count-reserved"><dt>Reserved</dt><dd>{{ overview.reserved }}</dd></div>
+                <div class="admin-count-maintenance"><dt>Maintenance</dt><dd>{{ overview.maintenance }}</dd></div>
+                {% if other_spots %}<div><dt>Unavailable</dt><dd>{{ other_spots }}</dd></div>{% endif %}
+            </dl>
+        </section>
     </section>
-
-    {% if overview is defined %}
-        <dl class="overview-grid" aria-label="Parking totals">
-            <div><dt>Parking lots</dt><dd>{{ overview.lots }}</dd></div>
-            <div><dt>Total spots</dt><dd>{{ overview.spots }}</dd></div>
-            <div class="overview-status overview-available"><dt>Available</dt><dd>{{ overview.available }}</dd></div>
-            <div class="overview-status overview-reserved"><dt>Reserved</dt><dd>{{ overview.reserved }}</dd></div>
-            <div class="overview-status overview-maintenance"><dt>Maintenance</dt><dd>{{ overview.maintenance }}</dd></div>
-        </dl>
-    {% endif %}
 
     <section class="section" aria-labelledby="lots-title">
         <div class="section-header">
@@ -30,33 +37,41 @@
             <a class="button button-secondary" href="{{ url_for('admin.all_reservations') }}">View reservations <span aria-hidden="true">→</span></a>
         </div>
         {% if lots %}
-            <div class="lot-grid">
+            <div class="admin-lot-grid">
                 {% for lot in lots %}
-                    <article class="panel lot-card">
-                        <div class="lot-card-top">
-                            <span class="lot-mark" aria-hidden="true">P</span>
-                            {{ lot_type(lot.premium) }}
-                        </div>
-                        <div>
-                            <h3>{{ lot.prime_location_name }}</h3>
+                    <article class="admin-lot">
+                        <div class="admin-lot-main">
+                            <header class="admin-lot-heading">
+                                <h3>{{ lot.prime_location_name }}</h3>
+                                {{ lot_type(lot.premium) }}
+                            </header>
                             <p class="lot-address">{{ lot.address }} <span>{{ lot.pin_code }}</span></p>
+                            <p class="admin-lot-rate"><strong class="admin-number">₹{{ '%.2f'|format(lot.price) }}</strong> / hour</p>
                         </div>
-                        <div class="lot-card-data">
-                            <p class="lot-price">₹{{ '%.2f'|format(lot.price) }}<small> / hour</small></p>
-                            <span class="muted lot-size">{{ lot.max_spots }} spots · {{ lot.num_floors }} {{ 'floor' if lot.num_floors == 1 else 'floors' }}</span>
+                        <div class="admin-lot-capacity">
+                            <p><strong class="admin-number">{{ lot.available_spots }}</strong> of <span class="admin-number">{{ lot.max_spots }}</span> available</p>
+                            <p class="muted">{{ lot.num_floors }} {{ 'floor' if lot.num_floors == 1 else 'floors' }}</p>
+                            <div class="admin-capacity-bar" aria-hidden="true">
+                                <span class="admin-fill-available" style="--spots: {{ lot.available_spots }}"></span>
+                                <span class="admin-fill-reserved" style="--spots: {{ lot.reserved_spots }}"></span>
+                                <span class="admin-fill-maintenance" style="--spots: {{ lot.maintenance_spots }}"></span>
+                                <span style="--spots: {{ [0, lot.max_spots - lot.available_spots - lot.reserved_spots - lot.maintenance_spots]|max }}"></span>
+                            </div>
                         </div>
-                        <div class="button-row">
-                            <a class="button button-secondary" href="{{ url_for('admin.view_spots', lot_id=lot.id) }}" aria-label="View spots at {{ lot.prime_location_name }}">View spots</a>
-                            <a class="button button-secondary" href="{{ url_for('admin.edit_lot', lot_id=lot.id) }}" aria-label="Edit {{ lot.prime_location_name }}">Edit</a>
+                        <div class="admin-lot-actions">
+                            <div class="button-row">
+                                <a class="button" href="{{ url_for('admin.view_spots', lot_id=lot.id) }}" aria-label="View spots at {{ lot.prime_location_name }}">View spots <span aria-hidden="true">→</span></a>
+                                <a class="button button-secondary" href="{{ url_for('admin.edit_lot', lot_id=lot.id) }}" aria-label="Edit {{ lot.prime_location_name }}">Edit</a>
+                            </div>
+                            <details class="lot-delete">
+                                <summary>Delete lot</summary>
+                                <form method="post" action="{{ url_for('admin.delete_lot', lot_id=lot.id) }}">
+                                    {{ csrf_field() }}
+                                    <p>Remove this lot and its parking spots?</p>
+                                    <button type="submit" class="button button-danger">Confirm deletion</button>
+                                </form>
+                            </details>
                         </div>
-                        <details class="lot-delete">
-                            <summary>Delete lot</summary>
-                            <form method="post" action="{{ url_for('admin.delete_lot', lot_id=lot.id) }}">
-                                {{ csrf_field() }}
-                                <p>Remove this lot and its parking spots?</p>
-                                <button type="submit" class="button button-danger">Confirm deletion</button>
-                            </form>
-                        </details>
                     </article>
                 {% endfor %}
             </div>

@@ -1,0 +1,217 @@
+:root {
+    --admin-spruce: #173530;
+    --admin-green: #28594e;
+    --admin-paper: #fffdf7;
+    --admin-line: #d8d1bf;
+    --admin-mint: #dbe9db;
+    --admin-reserved: #c88872;
+    --admin-maintenance: #dfaf63;
+    --admin-mono: Consolas, "Liberation Mono", monospace;
+}
+
+.admin-number {
+    font-family: var(--admin-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    border-radius: 6px;
+    color: var(--admin-mint);
+    background: var(--admin-spruce);
+}
+
+.admin-overview h1 {
+    color: var(--admin-paper);
+}
+
+.admin-overview-intro p {
+    max-width: 28rem;
+    margin-bottom: 1.25rem;
+}
+
+.admin-overview :focus-visible {
+    outline-color: var(--admin-mint);
+}
+
+.admin-capacity {
+    min-width: 0;
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    border: 1px solid var(--admin-line);
+    border-radius: 4px;
+    color: var(--admin-spruce);
+    background: var(--admin-paper);
+}
+
+.admin-capacity-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .35rem .8rem;
+    margin-bottom: .9rem;
+}
+
+.admin-capacity-heading h2,
+.admin-capacity-heading p {
+    margin: 0;
+}
+
+.admin-capacity-heading p {
+    color: var(--muted);
+    font-size: .86rem;
+}
+
+.admin-capacity-bar {
+    display: flex;
+    overflow: hidden;
+    min-height: .55rem;
+    border-radius: 2px;
+    background: #e8e1d2;
+}
+
+.admin-capacity-bar span {
+    flex: var(--spots) 0 0;
+}
+
+.admin-fill-available {
+    background: #709879;
+}
+
+.admin-fill-reserved {
+    background: var(--admin-reserved);
+}
+
+.admin-fill-maintenance {
+    background: var(--admin-maintenance);
+}
+
+.admin-status-totals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+    gap: .8rem .45rem;
+    margin: .85rem 0 0;
+}
+
+.admin-status-totals > div {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: start;
+}
+
+.admin-status-totals dt {
+    color: var(--muted);
+    font-size: .78rem;
+}
+
+.admin-status-totals dt::before {
+    display: inline-block;
+    width: .5rem;
+    height: .5rem;
+    margin-right: .35rem;
+    border-radius: 1px;
+    background: var(--admin-status-color, #d8d1bf);
+    content: "";
+}
+
+.admin-status-totals dd {
+    margin: 0;
+    font-family: var(--admin-mono);
+    font-size: clamp(1.4rem, 2.75vw, 2rem);
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.admin-count-available { --admin-status-color: #709879; }
+.admin-count-reserved { --admin-status-color: var(--admin-reserved); }
+.admin-count-maintenance { --admin-status-color: var(--admin-maintenance); }
+
+.admin-lot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+}
+
+.admin-lot {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--admin-line);
+    border-radius: 5px;
+    background: var(--admin-paper);
+}
+
+.admin-lot-main,
+.admin-lot-capacity,
+.admin-lot-actions {
+    padding: .85rem 1rem;
+}
+
+.admin-lot-main {
+    flex: 1;
+}
+
+.admin-lot-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: .35rem .75rem;
+    margin-bottom: .35rem;
+}
+
+.admin-lot-heading h3 {
+    margin: 0;
+    font-size: 1.45rem;
+    overflow-wrap: anywhere;
+}
+
+.admin-lot-rate {
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.admin-lot-rate strong {
+    color: var(--admin-spruce);
+    font-size: 1.1rem;
+}
+
+.admin-lot-capacity {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: space-between;
+    gap: .4rem;
+    border-block: 1px dashed var(--admin-line);
+    background: #f8f5eb;
+    font-size: .85rem;
+}
+
+.admin-lot-capacity p {
+    margin: 0;
+}
+
+.admin-lot-capacity .admin-capacity-bar {
+    grid-column: 1 / -1;
+}
+
+.admin-lot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem 1rem;
+}
+
+.admin-lot-actions .lot-delete[open] {
+    flex-basis: 100%;
+}
+
+@media (max-width: 47rem) {
+    .admin-overview {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
