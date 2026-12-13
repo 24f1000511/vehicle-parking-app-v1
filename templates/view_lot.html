@@ -8,20 +8,20 @@
 
 {% block content %}
     <a class="back-link" href="{{ url_for('user.user_dashboard') }}">← Parking lots</a>
-    <header class="page-header">
+    <header class="page-header driver-lot-header">
         <div>
             {{ lot_type(lot.premium) }}
             <h1>{{ lot.prime_location_name }}</h1>
             <p>{{ lot.address }} {{ lot.pin_code }}</p>
         </div>
-        <div class="booking-rate">
-            <p class="lot-price">₹{{ '%.2f'|format(lot.price) }}<small> / hour</small></p>
+        <div class="booking-rate driver-lot-rate">
+            <p class="lot-price">₹{{ '%.2f'|format(lot.price) }}<small>per hour</small></p>
             <span class="badge {{ 'badge-available' if available_spots else 'badge-reserved' }}">{{ available_spots }} of {{ spots|length }} free</span>
         </div>
     </header>
 
     {% if can_book %}
-        <section class="panel booking-panel" aria-labelledby="booking-title">
+        <section class="panel booking-panel driver-booking" aria-labelledby="booking-title">
             <h2 id="booking-title">Reserve a spot</h2>
             <p class="muted">Enter your vehicle details, then book the first available spot or choose one below.</p>
             <form class="filter-form" id="parking-booking" method="post" action="{{ url_for('user.reserve_first', lot_id=lot.id) }}">
@@ -36,13 +36,13 @@
             </details>
         </section>
     {% elif active %}
-        <div class="panel booking-panel">
+        <div class="panel booking-panel driver-booking">
             <h2>You have an active reservation</h2>
             <p class="muted">Release your current spot before reserving another.</p>
             <a class="button button-secondary" href="{{ url_for('user.user_dashboard') }}">View current reservation</a>
         </div>
     {% elif spots %}
-        <div class="panel booking-panel">
+        <div class="panel booking-panel driver-booking">
             <h2>No spots are available</h2>
             <p class="muted">Check other lots for available parking.</p>
             <a class="button button-secondary" href="{{ url_for('user.user_dashboard', available='1') }}">Find available parking</a>
@@ -52,13 +52,17 @@
     <section class="section" aria-labelledby="spots-title">
         <div class="section-header"><h2 id="spots-title">Parking spots</h2></div>
         {% for floor, floor_spots in spots|groupby('floor') %}
-            <section class="spot-floor" aria-labelledby="floor-{{ floor }}">
-                <h3 id="floor-{{ floor }}">Floor {{ floor }}</h3>
+            {% set floor_free = floor_spots|selectattr('status', 'equalto', 'A')|list|length %}
+            <section class="spot-floor driver-floor" aria-labelledby="floor-{{ floor }}">
+                <header class="driver-floor-header">
+                    <h3 id="floor-{{ floor }}">Floor <span>{{ floor }}</span></h3>
+                    <p>{{ floor_free }} of {{ floor_spots|length }} free</p>
+                </header>
                 <div class="spot-grid">
                     {% for spot in floor_spots|sort(attribute='spot_number') %}
-                        <article class="spot-card">
+                        <article class="spot-card driver-spot{{ ' driver-spot-available' if spot.status == 'A' }}">
+                            <p class="spot-number"><span>Spot</span> {{ spot.spot_number }}</p>
                             {{ status_badge(spot.status) }}
-                            <p class="spot-number">Spot {{ spot.spot_number }}</p>
                             {% if can_book and spot.status == 'A' %}
                                 <button class="button button-secondary" type="submit" form="parking-booking"
                                         formaction="{{ url_for('user.reserve_manual', spot_id=spot.id) }}"
