@@ -16,6 +16,4 @@
         {{ field('password', 'Password', type='password', autocomplete='new-password', minlength='8', maxlength='128', hint='Use 8–128 characters.') }}
         <button type="submit" class="button">Create account</button>
     </form>
-
-    <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
 {% endblock %}

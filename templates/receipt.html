@@ -8,20 +8,29 @@
 {% block body_class %}receipt-page{% endblock %}
 
 {% block content %}
-    <a class="back-link" href="{{ url_for('user.parking_history') }}">← Parking history</a>
-    <article class="panel receipt" aria-labelledby="receipt-title">
-        <div class="page-header">
-            <div>
-                <h1 id="receipt-title">Parking receipt</h1>
-                <p>Reservation #{{ reservation.id }}</p>
+    <div class="driver-receipt-tools">
+        <a class="back-link" href="{{ url_for('user.parking_history') }}">← Parking history</a>
+        <button class="button button-secondary" type="button" onclick="window.print()">Print receipt</button>
+    </div>
+    <article class="panel receipt driver-receipt" aria-labelledby="receipt-title">
+        <header class="driver-receipt-heading">
+            <div class="driver-receipt-identity">
+                <span class="driver-receipt-mark" aria-hidden="true">P</span>
+                <div>
+                    <h1 id="receipt-title">Parking receipt</h1>
+                    <p>Reservation #{{ reservation.id }}</p>
+                </div>
             </div>
             {{ reservation_badge(reservation.release_time) }}
-        </div>
+        </header>
 
         <dl class="data-pairs receipt-details">
             <div><dt>Parking location</dt><dd>{{ lot.prime_location_name if lot else 'Location unavailable' }}</dd></div>
             <div><dt>Parking spot</dt><dd>{% if spot %}Spot {{ spot.spot_number }} · Floor {{ spot.floor }}{% else %}—{% endif %}</dd></div>
             <div><dt>Vehicle</dt><dd>{{ reservation.vehicle_number }}</dd></div>
+        </dl>
+
+        <dl class="data-pairs receipt-details">
             <div><dt>Parked at</dt><dd>{{ date_time(reservation.parking_time) }}</dd></div>
             <div><dt>Released at</dt><dd>{{ date_time(reservation.release_time) }}</dd></div>
             <div><dt>Duration</dt><dd>{{ '%.2f'|format(duration_hours) }} hours</dd></div>

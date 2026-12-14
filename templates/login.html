@@ -5,7 +5,7 @@
 
 {% block auth_content %}
     <h1 id="auth-title">Sign in</h1>
-    <p class="muted">Access your parking account.</p>
+    <p class="muted">Find a space or manage your current reservation.</p>
 
     {% if error %}<p class="flash flash-error" role="alert">{{ error }}</p>{% endif %}
 
@@ -15,6 +15,4 @@
         {{ field('password', 'Password', type='password', autocomplete='current-password') }}
         <button type="submit" class="button">Sign in</button>
     </form>
-
-    <p class="auth-switch">New to Parking App? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
 {% endblock %}

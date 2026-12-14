@@ -5,7 +5,7 @@
 {% block title %}Reservations · Parking App{% endblock %}
 
 {% block content %}
-    <header class="page-header">
+    <header class="page-header admin-page-heading">
         <div>
             <h1>Reservations</h1>
             <p>Review active parking sessions and completed reservations.</p>
@@ -13,7 +13,7 @@
         <a class="button button-secondary" href="{{ url_for('admin.export_reservations', filter=filter, status=selected_status) }}">Download CSV</a>
     </header>
 
-    <form class="panel filter-form" method="get" action="{{ url_for('admin.all_reservations') }}">
+    <form class="panel filter-form admin-filter" method="get" action="{{ url_for('admin.all_reservations') }}">
         <div class="field">
             <label for="filter">Date range</label>
             <select name="filter" id="filter">
@@ -31,7 +31,7 @@
             </select>
         </div>
         <div class="button-row">
-            <button class="button" type="submit">Apply</button>
+            <button class="button" type="submit">Apply filters</button>
             {% if filter != 'all' or selected_status != 'all' %}
                 <a class="button button-secondary" href="{{ url_for('admin.all_reservations') }}">Clear</a>
             {% endif %}
@@ -41,10 +41,10 @@
     <section class="section" aria-labelledby="reservation-results">
         <div class="section-header">
             <h2 id="reservation-results">Parking sessions</h2>
-            <p class="result-count">{{ reservations|length }} {{ 'reservation' if reservations|length == 1 else 'reservations' }}</p>
+            <p class="admin-record-count"><span class="admin-number">{{ reservations|length }}</span> {{ 'reservation' if reservations|length == 1 else 'reservations' }}</p>
         </div>
         {% if reservations %}
-            <div class="table-panel">
+            <div class="table-panel admin-ledger">
                 <div class="table-scroll" tabindex="0" role="region" aria-label="All parking reservations">
                     <table class="record-table">
                         <thead>
@@ -54,7 +54,7 @@
                                 <th scope="col">Location</th>
                                 <th scope="col">Started</th>
                                 <th scope="col">Released</th>
-                                <th scope="col">Total</th>
+                                <th scope="col" class="admin-amount-heading">Total</th>
                                 <th scope="col">Status</th>
                             </tr>
                         </thead>
@@ -69,12 +69,12 @@
                                         {% else %}
                                             <span class="muted">Unknown user</span>
                                         {% endif %}
-                                        <small>#{{ reservation.id }}</small>
+                                        <small class="admin-number">#{{ reservation.id }}</small>
                                     </th>
-                                    <td>{{ reservation.vehicle_number or '—' }}<small>{{ reservation.mobile_number or '—' }}</small></td>
+                                    <td class="admin-number">{{ reservation.vehicle_number or '—' }}<small>{{ reservation.mobile_number or '—' }}</small></td>
                                     <td>
                                         {{ lot.prime_location_name if lot else 'Location unavailable' }}
-                                        {% if spot %}<small>Spot {{ spot.spot_number }} · Floor {{ spot.floor }}</small>{% endif %}
+                                        {% if spot %}<small>Spot <span class="admin-number">{{ spot.spot_number }}</span> · Floor <span class="admin-number">{{ spot.floor }}</span></small>{% endif %}
                                     </td>
                                     <td>{{ date_time(reservation.parking_time) }}</td>
                                     <td>{{ date_time(reservation.release_time) }}</td>

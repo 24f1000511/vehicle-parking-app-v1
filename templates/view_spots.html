@@ -8,7 +8,7 @@
 
 {% block content %}
     <a class="back-link" href="{{ url_for('admin.admin_dashboard') }}">← Parking overview</a>
-    <header class="page-header">
+    <header class="page-header admin-page-heading">
         <div>
             {{ lot_type(lot.premium) }}
             <h1>{{ lot.prime_location_name }}</h1>
@@ -17,7 +17,7 @@
         <a class="button button-secondary" href="{{ url_for('admin.edit_lot', lot_id=lot.id) }}">Edit parking lot</a>
     </header>
 
-    <form class="panel filter-form" method="get" action="{{ url_for('admin.view_spots', lot_id=lot.id) }}">
+    <form class="panel filter-form admin-filter" method="get" action="{{ url_for('admin.view_spots', lot_id=lot.id) }}">
         <div class="field">
             <label for="floor">Floor</label>
             <select name="floor" id="floor">
@@ -37,7 +37,7 @@
             </select>
         </div>
         <div class="button-row">
-            <button class="button" type="submit">Apply</button>
+            <button class="button" type="submit">Apply filters</button>
             {% if selected_floor or selected_status != 'all' %}
                 <a class="button button-secondary" href="{{ url_for('admin.view_spots', lot_id=lot.id) }}">Clear</a>
             {% endif %}
@@ -47,16 +47,16 @@
     <section class="section" aria-labelledby="spots-title">
         <div class="section-header">
             <h2 id="spots-title">Parking spots</h2>
-            <p class="result-count">{{ spots|length }} {{ 'spot' if spots|length == 1 else 'spots' }}</p>
+            <p class="admin-record-count">Showing <span class="admin-number">{{ spots|length }}</span> {{ 'spot' if spots|length == 1 else 'spots' }}</p>
         </div>
         {% for floor, floor_spots in spots|groupby('floor') %}
-            <section class="spot-floor" aria-labelledby="floor-{{ floor }}">
-                <h3 id="floor-{{ floor }}">Floor {{ floor }}</h3>
-                <div class="spot-grid">
+            <section class="admin-floor" aria-labelledby="floor-{{ floor }}">
+                <h3 id="floor-{{ floor }}">Floor <span class="admin-number">{{ floor }}</span></h3>
+                <div class="admin-floor-spots">
                     {% for spot in floor_spots|sort(attribute='spot_number') %}
-                        <a class="spot-card spot-link" href="{{ url_for('admin.spot_details', spot_id=spot.id) }}">
+                        <a class="admin-bay{% if spot.status == 'A' %} admin-bay-available{% elif spot.status == 'R' %} admin-bay-reserved{% elif spot.status == 'M' %} admin-bay-maintenance{% endif %}" href="{{ url_for('admin.spot_details', spot_id=spot.id) }}">
+                            <span class="admin-bay-name">Spot <strong class="admin-number">{{ spot.spot_number }}</strong> <span aria-hidden="true">→</span></span>
                             {{ status_badge(spot.status) }}
-                            <span class="spot-number">Spot {{ spot.spot_number }} <span aria-hidden="true">→</span></span>
                         </a>
                     {% endfor %}
                 </div>

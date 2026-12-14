@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% from "_components.html" import empty_state, reservation_badge with context %}
+{% from "_components.html" import empty_state with context %}
 
 {% block title %}Users · Parking App{% endblock %}
 
 {% block content %}
-    <header class="page-header">
+    <header class="page-header admin-page-heading">
         <div>
             <h1>Users</h1>
-            <p>View registered accounts and their parking history.</p>
+            <p class="admin-record-count"><span class="admin-number">{{ users|length }}</span> registered {{ 'account' if users|length == 1 else 'accounts' }}</p>
         </div>
         <a class="button button-secondary" href="{{ url_for('admin.search') }}">Search users</a>
     </header>
 
     {% if users %}
-        <div class="table-panel">
+        <div class="table-panel admin-ledger admin-user-ledger">
             <div class="table-scroll" tabindex="0" role="region" aria-label="User directory">
                 <table class="record-table">
                     <thead>
@@ -27,17 +27,17 @@
                     <tbody>
                         {% for user in users %}
                             <tr>
-                                <th scope="row">{{ user.name }}<small>{{ user.username }} · #{{ user.id }}</small></th>
-                                <td>{{ user.role|capitalize }}</td>
+                                <th scope="row">{{ user.name }}<small>{{ user.username }} · <span class="admin-number">#{{ user.id }}</span></small></th>
+                                <td><span class="badge">{{ user.role|capitalize }}</span></td>
                                 <td>
                                     {% if user.active_spot and user.active_spot.lot %}
                                         {{ user.active_spot.lot.prime_location_name }}
-                                        <small>Spot {{ user.active_spot.spot_number }} · Floor {{ user.active_spot.floor }}</small>
+                                        <small>Spot <span class="admin-number">{{ user.active_spot.spot_number }}</span> · Floor <span class="admin-number">{{ user.active_spot.floor }}</span></small>
                                     {% else %}
                                         <span class="muted">—</span>
                                     {% endif %}
                                 </td>
-                                <td><a href="{{ url_for('admin.user_history', user_id=user.id) }}" aria-label="View parking history for {{ user.name }}">View history</a></td>
+                                <td><a href="{{ url_for('admin.user_history', user_id=user.id) }}" aria-label="View parking history for {{ user.name }}">View history <span aria-hidden="true">→</span></a></td>
                             </tr>
                         {% endfor %}
                     </tbody>

@@ -5,25 +5,27 @@
 {% block title %}Search parking · Parking App{% endblock %}
 
 {% block content %}
-    <header class="page-header">
-        <div>
-            <h1>Search parking</h1>
-            <p>Find a parking lot by its location.</p>
-        </div>
-    </header>
-
-    <form class="panel filter-form search-form" method="get" action="{{ url_for('user.search') }}" role="search">
-        <div class="field field-grow">
-            <label for="q">Location name</label>
-            <input type="search" name="q" id="q" value="{{ query or '' }}" maxlength="100" required>
-        </div>
-        <button class="button" type="submit">Search</button>
-    </form>
+    <section class="panel driver-search" aria-labelledby="parking-search-title">
+        <h1 id="parking-search-title">Search parking</h1>
+        <form class="filter-form search-form" method="get" action="{{ url_for('user.search') }}" role="search" aria-labelledby="parking-search-title">
+            <div class="field field-grow">
+                <label for="q">Location name, address, or PIN code</label>
+                <input type="search" name="q" id="q" value="{{ query or '' }}" maxlength="100" required>
+            </div>
+            <button class="button" type="submit">Search</button>
+            {% if query %}
+                <a class="driver-filter-reset" href="{{ url_for('user.search') }}">Clear search</a>
+            {% endif %}
+        </form>
+        {% if not query %}
+            <a class="driver-search-browse" href="{{ url_for('user.user_dashboard') }}">Browse all lots →</a>
+        {% endif %}
+    </section>
 
     {% if query %}
-        <section class="section" aria-labelledby="search-results">
+        <section class="section driver-search-results" aria-labelledby="search-results">
             <div class="section-header">
-                <h2 id="search-results">Parking lots</h2>
+                <h2 id="search-results">Results for “{{ query }}”</h2>
                 <p class="result-count">{{ lots|length }} {{ 'result' if lots|length == 1 else 'results' }}</p>
             </div>
             {% if lots %}
